@@ -23,7 +23,8 @@ Orientação para sessões do Claude neste repositório. Fatos lidos em 2026-12-
 ## Git
 
 PR contra `main`, histórico linear, merge por rebase, conventional commits em português, mensagem explicando o
-porquê. Arquivos em `.github/workflows` só sobem por SSH: o token OAuth do `gh` não tem o escopo `workflow`.
+porquê. Mudar arquivos em `.github/workflows` exige o escopo `workflow` no token
+do push; sem ele, enviar por SSH.
 
 ## Verificar antes do PR
 
