@@ -57,7 +57,8 @@ Orientação para sessões do Claude neste repositório. Salvo indicação, os f
 | Contrato | `npm run test:contract` (jest e Pact, escreve em `pacts/`, que o git ignora) |
 | Lint | `npm run lint` já está vermelho no `main` (277 problemas, um erro de parse em `src`, lido antes do PR #42). Lintar só os arquivos alterados |
 
-Não há `.nvmrc`, `.node-version` nem `netlify.toml`: a versão do Node existe só no painel da Netlify.
+O `netlify.toml` fixa o build: comando, pasta publicada e `NODE_VERSION = "12.18.0"`. Ele tem precedência
+sobre o painel da Netlify. Não há `.nvmrc` nem `.node-version`.
 Não há testes unitários nem E2E próprios.
 
 ## Deploy (Netlify)
@@ -69,7 +70,7 @@ Não há testes unitários nem E2E próprios.
 | Branches e PRs | Branch deploy em todos os branches; Deploy Preview em todo PR contra `main` |
 | PR de fork | O build só roda depois de "Accept" no painel da Netlify (mantenedor) |
 | Build | Base `/`, comando `npm run build`, publish `build/` |
-| Node | 12.18.0, fixado em Dependency management no painel; imagem Ubuntu Noble 24.04 |
+| Node | 12.18.0, fixado no `netlify.toml` (`NODE_VERSION`) e também em Dependency management no painel; o arquivo vence. Imagem Ubuntu Noble 24.04 |
 | Prova | Build do PR #42 em 2026-11-17: "Now using node v12.18.0", "Compiled with warnings", 51 s |
 | Variáveis | Só `CI` e `NETLIFY_RESERVED__URL`. Com `CI=true` o CRA trata warning como erro **[I]**: não mexer sem testar num preview |
 | SPA | `public/_redirects` (`/* /index.html 200`): sem ele, abrir uma rota direto dá 404 |
@@ -137,7 +138,7 @@ Ficam como estão: o front está congelado e suítes podem depender do comportam
 
 Corrigido: cadastro de produto quebrado pela API 3.4.0, PR #42 (mergeado em 2026-11-17).
 
-Pendências do congelamento: fixar o Node do build num `netlify.toml`; a faixa no
+Pendências do congelamento: a faixa no
 login quando o front novo for lançado; decidir os PRs abertos #38, #39 e #41.
 
 ## Manter este arquivo atualizado
