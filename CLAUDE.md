@@ -69,7 +69,7 @@ Não há testes unitários nem E2E próprios.
 |---|---|
 | Site | `serverest`; `front.serverest.dev` é CNAME para `serverest.netlify.app` |
 | Publicação | Integração Git da Netlify. Branch de produção `legado` desde 2026-12-10 (antes `main`), publicação automática ligada. O job `deploy` do workflow só roda no `legado`, faz `echo` e marca o contrato `production` |
-| Branches e PRs | Branch deploy em todos os branches; Deploy Preview em todo PR |
+| Branches e PRs | Branch deploys desligados desde 2026-12-10 (só o `legado` é publicado), para o site não montar o front novo do `main`; Deploy Preview em todo PR contra o `legado` |
 | PR de fork | O build só roda depois de "Accept" no painel da Netlify (mantenedor) |
 | Build | Base `/`, comando `npm run build`, publish `build/` |
 | Node | 12.18.0, fixado no `netlify.toml` (`NODE_VERSION`) e também em Dependency management no painel; o arquivo vence. Imagem Ubuntu Noble 24.04 |
