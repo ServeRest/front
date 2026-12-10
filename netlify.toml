@@ -1,0 +1,8 @@
+# Configuração de build versionada. Os valores repetem os do painel da Netlify, e este arquivo tem
+# precedência sobre o painel. O webpack 4 do react-scripts 3.4.3 não roda em Node 17 ou mais novo.
+[build]
+  command = "npm run build"
+  publish = "build/"
+
+[build.environment]
+  NODE_VERSION = "12.18.0"
