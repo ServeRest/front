@@ -7,7 +7,7 @@ import { criarClienteDaApi, ErroDaApi } from './cliente'
 const { eachLike, like, regex } = MatchersV3
 
 const pact = new PactV4({
-  consumer: 'Pratique E2E',
+  consumer: 'Front',
   provider: 'ServeRest - API Rest',
   dir: 'pacts',
   logLevel: 'warn',
@@ -27,7 +27,7 @@ const headersDaResposta = {
   'Access-Control-Allow-Origin': '*',
 }
 
-describe('Pact entre o Pratique E2E e a ServeRest - API Rest', () => {
+describe('Pact entre o Front (novo) e a ServeRest - API Rest', () => {
   it('POST /login devolve o authorization', () =>
     pact
       .addInteraction()

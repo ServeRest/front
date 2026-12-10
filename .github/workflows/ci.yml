@@ -26,7 +26,7 @@ jobs:
       - run: npm test
       - run: npm run build
 
-  # Publica o contrato do consumidor Pratique E2E. A API o verifica pelo marcador main (ou pelo do ramo)
+  # Publica o contrato do consumidor Front (o mesmo do front antigo, que publica do ramo legado). A API o verifica pelo marcador main (ou pelo do ramo)
   # e, enquanto ele for novo, como pendente: uma falha aparece no broker sem quebrar o CI da API.
   # Sem deploy, então sem can-i-deploy. PR de fork não tem o segredo e pula este job.
   contrato:
