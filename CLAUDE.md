@@ -18,6 +18,9 @@ Orientação para sessões do Claude neste repositório. Fatos lidos em 2026-12-
 2. Interface em pt-BR no lançamento. Termos técnicos (path, query, header, token) ficam como no Swagger.
 3. Ferramentas de estudo só existem no DOM quando a pessoa as abre: fechadas, não podem mudar o que uma suíte vê.
 4. Toda chamada à API tem contrato Pact; mudou método, path, corpo ou header, o contrato muda no mesmo PR.
+   Consumidor `Pratique E2E` em `src/api/cliente.pact.test.ts`; os estados precisam existir em
+   `test/contract/util/front.js` do ServeRest. O CI publica o contrato com o marcador do ramo; sem deploy,
+   não há `can-i-deploy` (decisão de 2026-12-10).
 5. Preferir o nível de teste mais baixo que cobre o risco: componente com Testing Library antes de E2E.
 
 ## Git

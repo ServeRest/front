@@ -25,3 +25,32 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  # Publica o contrato do consumidor Pratique E2E. A API o verifica pelo marcador main (ou pelo do ramo)
+  # e, enquanto ele for novo, como pendente: uma falha aparece no broker sem quebrar o CI da API.
+  # Sem deploy, então sem can-i-deploy. PR de fork não tem o segredo e pula este job.
+  contrato:
+    needs: qualidade
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      PACT_BROKER_BASE_URL: https://paulogoncalves.pactflow.io
+      PACT_BROKER_TOKEN: ${{ secrets.PACT_BROKER_TOKEN }}
+      RAMO: ${{ github.head_ref || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+      - run: npx vitest run src/api
+
+      - name: Publicar o contrato
+        run: |
+          docker run --rm -w "$PWD" -v "$PWD:$PWD" -e PACT_BROKER_BASE_URL -e PACT_BROKER_TOKEN \
+            pactfoundation/pact-cli:latest publish "$PWD/pacts" \
+            --consumer-app-version "${{ github.event.pull_request.head.sha || github.sha }}" \
+            --branch "$RAMO" --tag "$RAMO"
