@@ -16,7 +16,9 @@ Orientação para sessões do Claude neste repositório. Salvo indicação, os f
 - Mudança aceita sem discussão: fazer um fluxo existente voltar a funcionar sem mexer em seletor
   (ex.: PR #42). A faixa de migração, ajustes de build e de contrato vêm com plano aprovado pelo
   mantenedor. Fora disso, perguntar antes.
-- Git: PR contra `main`, histórico linear, merge por rebase, conventional commits. Sem branch protection.
+- **Ramo `legado`** (desde 2026-12-10): o front antigo vive no ramo `legado`, que publica `front.serverest.dev`.
+  O `main` passa a receber o front novo. Toda correção do antigo é PR contra `legado`.
+- Git: PR contra `legado`, histórico linear, merge por rebase, conventional commits. Sem branch protection.
 
 ## Regras duras
 
@@ -66,8 +68,8 @@ Não há testes unitários nem E2E próprios.
 | Item | Valor |
 |---|---|
 | Site | `serverest`; `front.serverest.dev` é CNAME para `serverest.netlify.app` |
-| Publicação | Integração Git da Netlify. Branch de produção `main`, publicação automática ligada. O job `deploy` do workflow só faz `echo` |
-| Branches e PRs | Branch deploy em todos os branches; Deploy Preview em todo PR contra `main` |
+| Publicação | Integração Git da Netlify. Branch de produção `legado` desde 2026-12-10 (antes `main`), publicação automática ligada. O job `deploy` do workflow só roda no `legado`, faz `echo` e marca o contrato `production` |
+| Branches e PRs | Branch deploy em todos os branches; Deploy Preview em todo PR |
 | PR de fork | O build só roda depois de "Accept" no painel da Netlify (mantenedor) |
 | Build | Base `/`, comando `npm run build`, publish `build/` |
 | Node | 12.18.0, fixado no `netlify.toml` (`NODE_VERSION`) e também em Dependency management no painel; o arquivo vence. Imagem Ubuntu Noble 24.04 |
@@ -107,9 +109,10 @@ Pact (consumidor `Front`, provedor `ServeRest - API Rest`, workflow `Continuous 
   erro que as telas mostram e o preflight CORS. Antes havia só `GET /usuarios/{id}`, que o front não
   usa, e por isso a API 3.4.0 quebrou o cadastro de produto sem o contrato acusar.
 - A API verifica os contratos do front marcados `main` (e o da versão `production`), com os
-  `stateHandlers` e o `requestFilter` de `test/contract/util/front.js` do ServeRest. Contrato
-  publicado só com a marca de outro branch não é verificado, então o `can-i-deploy` desse branch
-  responde "não" até o merge no `main`.
+  `stateHandlers` e o `requestFilter` de `test/contract/util/front.js` do ServeRest. A marca `main`
+  do consumidor `Front` ficou parada em `84a29db`, igual ao `legado`; o deploy do `legado` marca
+  `production`. Contrato novo publicado de outro branch só é verificado pelo webhook do Pactflow, que
+  dispara `contract_test_by_dispatch.yml` na API; sem ele, o `can-i-deploy` responde "não".
 - O secret `PACT_BROKER_TOKEN` foi trocado em 2026-12-10 pelo token que a API usa
   (`op://CI-CD/pactflow/PACT_BROKER_TOKEN`); a publicação voltou a funcionar. O login no broker
   passa pela conta SmartBear.
