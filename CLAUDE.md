@@ -58,7 +58,7 @@ Orientação para sessões do Claude neste repositório. Salvo indicação, os f
 | Lint | `npm run lint` já está vermelho no `main` (277 problemas, um erro de parse em `src`, lido antes do PR #42). Lintar só os arquivos alterados |
 
 O `netlify.toml` fixa o build: comando, pasta publicada e `NODE_VERSION = "12.18.0"`. Ele tem precedência
-sobre o painel da Netlify. Não há `.nvmrc` nem `.node-version`.
+sobre o painel da Netlify. Não há `.nvmrc` nem `.node-version` (lido em 2026-12-10).
 Não há testes unitários nem E2E próprios.
 
 ## Deploy (Netlify)
@@ -71,7 +71,7 @@ Não há testes unitários nem E2E próprios.
 | PR de fork | O build só roda depois de "Accept" no painel da Netlify (mantenedor) |
 | Build | Base `/`, comando `npm run build`, publish `build/` |
 | Node | 12.18.0, fixado no `netlify.toml` (`NODE_VERSION`) e também em Dependency management no painel; o arquivo vence. Imagem Ubuntu Noble 24.04 |
-| Prova | Build do PR #42 em 2026-11-17: "Now using node v12.18.0", "Compiled with warnings", 51 s |
+| Prova | Build do PR #45 em 2026-12-10, já com o `netlify.toml`: "Now using node v12.18.0", arquivo `/opt/build/repo/netlify.toml` lido, deploy concluído. Antes, PR #42 em 2026-11-17: "Compiled with warnings", 51 s |
 | Variáveis | Só `CI` e `NETLIFY_RESERVED__URL`. Com `CI=true` o CRA trata warning como erro **[I]**: não mexer sem testar num preview |
 | SPA | `public/_redirects` (`/* /index.html 200`): sem ele, abrir uma rota direto dá 404 |
 | Certificado | Let's Encrypt, renovado pela Netlify |
