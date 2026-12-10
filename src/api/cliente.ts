@@ -18,9 +18,17 @@ export class ErroDaApi extends Error {
   }
 }
 
+// Um erro pode chegar sem JSON (HTML de um proxy, por exemplo); a tela ainda precisa do status.
 async function lerResposta<T>(resposta: Response): Promise<T> {
-  const corpo = await resposta.json()
-  if (!resposta.ok) throw new ErroDaApi(resposta.status, corpo.message ?? `Erro ${resposta.status}`)
+  const texto = await resposta.text()
+  let corpo: { message?: string } | undefined
+  try {
+    corpo = JSON.parse(texto)
+  } catch {
+    corpo = undefined
+  }
+  if (!resposta.ok) throw new ErroDaApi(resposta.status, corpo?.message ?? `Erro ${resposta.status}`)
+  if (corpo === undefined) throw new ErroDaApi(resposta.status, 'Resposta da API sem JSON')
   return corpo as T
 }
 
