@@ -102,14 +102,18 @@ O front nunca chama `/carrinhos` (o carrinho fica no `localStorage`, chave `prod
 
 Pact (consumidor `Front`, provedor `ServeRest - API Rest`, workflow `Continuous Delivery` em todo push):
 
-- No `main` há uma interação só, `GET /usuarios/{id}`, que o front não usa. Por isso a API 3.4.0
-  quebrou o cadastro de produto sem o contrato acusar.
-- O branch `test-contrato-chamadas-reais` (não mergeado) tem 14 interações: as 8 chamadas acima, os
-  formatos de erro que as telas mostram e o preflight CORS. Passa 14 de 14.
-- O secret `PACT_BROKER_TOKEN` do repositório é inválido: o passo de publicação falha com 401, todo
-  push fica vermelho e nada chega ao broker. Resolve rotacionando o secret (mantenedor).
-- `can-i-deploy --to production` não tem versão da API marcada `production` no broker, então o
-  resultado é vazio ou nunca verde. Não bloqueia o deploy real, que é da Netlify.
+- O contrato tem 14 interações (PR #44, lido em 2026-12-10): as 8 chamadas acima, os formatos de
+  erro que as telas mostram e o preflight CORS. Antes havia só `GET /usuarios/{id}`, que o front não
+  usa, e por isso a API 3.4.0 quebrou o cadastro de produto sem o contrato acusar.
+- A API verifica os contratos do front marcados `main` (e o da versão `production`), com os
+  `stateHandlers` e o `requestFilter` de `test/contract/util/front.js` do ServeRest. Contrato
+  publicado só com a marca de outro branch não é verificado, então o `can-i-deploy` desse branch
+  responde "não" até o merge no `main`.
+- O secret `PACT_BROKER_TOKEN` foi trocado em 2026-12-10 pelo token que a API usa
+  (`op://CI-CD/pactflow/PACT_BROKER_TOKEN`); a publicação voltou a funcionar. O login no broker
+  passa pela conta SmartBear.
+- O `can-i-deploy --to production` consulta a versão da API marcada `production` no broker. Ele não
+  bloqueia o deploy real, que é da Netlify.
 
 ## Defeitos conhecidos
 
@@ -133,7 +137,7 @@ Ficam como estão: o front está congelado e suítes podem depender do comportam
 
 Corrigido: cadastro de produto quebrado pela API 3.4.0, PR #42 (mergeado em 2026-11-17).
 
-Pendências do congelamento: rotacionar o token do Pact e mergear o branch do contrato; a faixa no
+Pendências do congelamento: fixar o Node do build num `netlify.toml`; a faixa no
 login quando o front novo for lançado; decidir os PRs abertos #38, #39 e #41.
 
 ## Manter este arquivo atualizado
