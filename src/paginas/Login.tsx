@@ -3,10 +3,19 @@ import { Link, useNavigate } from 'react-router'
 import { api } from '../api/cliente'
 import { mensagensDoErro } from '../api/mensagens'
 import Alertas from '../componentes/Alertas'
+import CampoDeSenha from '../componentes/CampoDeSenha'
+import TelaDeConta from '../componentes/TelaDeConta'
 import { salvarSessao } from '../sessao'
 
 // Sem required e sem noValidate, como no antigo: campo em branco vai à API (as suítes conferem a mensagem dela)
 // e o navegador barra só o e-mail com formato inválido.
+const EXEMPLO = [
+  "cy.visit('/login')",
+  "cy.get('[data-testid=\"email\"]').type(email)",
+  "cy.get('[data-testid=\"senha\"]').type(senha)",
+  "cy.get('[data-testid=\"entrar\"]').click()",
+]
+
 export default function Login() {
   const navegar = useNavigate()
   const [email, setEmail] = useState<string>()
@@ -32,19 +41,21 @@ export default function Login() {
   }
 
   return (
-    <section className="formulario">
-      <h1>Login</h1>
+    <TelaDeConta titulo="Login" subtitulo="Use a sua conta de teste." exemplo={EXEMPLO}>
       <Alertas key={envio} tipo="erro" mensagens={erros} />
       <form onSubmit={entrar}>
-        <label htmlFor="email">E-mail</label>
-        <input id="email" data-testid="email" name="email" type="email" placeholder="Digite seu email"
-          autoComplete="username" onChange={e => setEmail(e.target.value)} />
-        <label htmlFor="password">Senha</label>
-        <input id="password" data-testid="senha" name="password" type="password" placeholder="Digite sua senha"
-          autoComplete="current-password" onChange={e => setPassword(e.target.value)} />
-        <button data-testid="entrar" type="submit" disabled={enviando}>Entrar</button>
+        <div className="campo">
+          <label htmlFor="email">E-mail</label>
+          <input id="email" data-testid="email" name="email" type="email" placeholder="Digite seu email"
+            autoComplete="username" onChange={e => setEmail(e.target.value)} />
+        </div>
+        <div className="campo">
+          <label htmlFor="password">Senha</label>
+          <CampoDeSenha id="password" testid="senha" autoComplete="current-password" onChange={setPassword} />
+        </div>
+        <button className="primario" data-testid="entrar" type="submit" disabled={enviando}>Entrar</button>
       </form>
-      <p>Não é cadastrado? <Link data-testid="cadastrar" to="/cadastrarusuarios">Cadastre-se</Link></p>
-    </section>
+      <p className="trocar">Não é cadastrado? <Link data-testid="cadastrar" to="/cadastrarusuarios">Cadastre-se</Link></p>
+    </TelaDeConta>
   )
 }

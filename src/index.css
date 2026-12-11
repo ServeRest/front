@@ -48,28 +48,77 @@ h1, h2, h3 { font-family: var(--font-head); font-weight: 600; }
 .outros-sites a:hover { text-decoration-color: currentColor; }
 .faixa { min-height: 20px; background: var(--purple); }
 
-main { max-width: 40rem; margin: 0 auto; padding: var(--space-2xl) 20px; }
+body { min-height: 100vh; display: flex; flex-direction: column; }
+#root { flex: 1; display: flex; flex-direction: column; }
+main { flex: 1; display: flex; flex-direction: column; }
+main:focus { outline: none; }
+.conteudo { width: 100%; max-width: 40rem; margin: 0 auto; padding: var(--space-2xl) 20px; }
 
-@media (max-width: 600px) {
-  .barra-linha { min-height: 56px; }
-  .logo { height: 36px; }
+/* Login e cadastro: explicação à esquerda, formulário à direita. */
+.tela-conta { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.explica {
+  display: flex; flex-direction: column; justify-content: center; padding: 56px 48px; color: #ffffff;
+  background: linear-gradient(160deg, #1b0035 0%, #3a0070 55%, var(--purple) 100%);
 }
-
-.formulario { max-width: 24rem; margin: 0 auto; }
-.formulario form { display: grid; gap: var(--space-s); }
-.formulario label { font-weight: 600; margin-top: var(--space-s); }
-.formulario input[type="text"], .formulario input[type="email"], .formulario input[type="password"] {
-  padding: 8px 10px; border: 1px solid var(--control); border-radius: 4px; background: var(--input-bg); color: var(--ink);
+.explica h2 { margin: 0 0 var(--space-m); font-size: 2rem; line-height: 1.2; max-width: 30rem; }
+.explica p { margin: 0 0 var(--space-xl); max-width: 30rem; color: #e6d6ff; }
+.explica ol { margin: 0 0 var(--space-xl); padding: 0; list-style: none; counter-reset: passo; display: grid; gap: var(--space-m); }
+.explica li { counter-increment: passo; display: flex; gap: 10px; align-items: center; }
+.explica li::before {
+  content: counter(passo); flex: none; display: grid; place-items: center; width: 26px; height: 26px;
+  border-radius: 50%; background: rgba(255, 255, 255, 0.16); font-size: 0.8125rem; font-weight: 600;
 }
-.formulario .caixa { display: flex; align-items: center; gap: var(--space-s); font-weight: 400; }
-.formulario button[type="submit"] {
-  margin-top: var(--space-m); padding: 10px 16px; border: 0; border-radius: 4px;
+.exemplo {
+  margin: 0; max-width: 30rem; overflow-x: auto; padding: 14px 16px; border-radius: 8px;
+  background: #0d0e11; color: #eceef2; font: 0.8125rem/1.6 var(--font-code);
+}
+.lado-form { display: flex; align-items: center; justify-content: center; padding: 40px 20px; }
+.cartao {
+  width: 100%; max-width: 26rem; padding: 28px; border: 1px solid var(--border); border-radius: 10px;
+  background: var(--surface); box-shadow: var(--shadow);
+}
+.cartao h1 { margin: 0; font-size: 1.75rem; }
+.subtitulo { margin: var(--space-xs) 0 var(--space-xl); color: var(--graphite); font-size: 0.9375rem; }
+.cartao form { display: grid; gap: 14px; }
+.campo { display: grid; gap: var(--space-xs); }
+.campo label { font-size: 0.875rem; font-weight: 600; }
+.campo input {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--control); border-radius: 6px; background: var(--input-bg);
+}
+.campo input:focus-visible { outline-offset: 1px; border-color: var(--focus); }
+.senha { position: relative; }
+.senha input { padding-right: 120px; }
+.senha button {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%); padding: 4px 8px; border: 0;
+  background: none; color: var(--accent); font-size: 0.8125rem; font-weight: 600; cursor: pointer;
+}
+.caixa { display: flex; align-items: center; gap: var(--space-s); }
+.primario {
+  width: 100%; margin-top: var(--space-xs); padding: 11px 16px; border: 0; border-radius: 6px;
   background: var(--purple); color: var(--on-purple); font-weight: 600; cursor: pointer;
 }
-.formulario button[type="submit"]:disabled { opacity: 0.7; cursor: progress; }
+.primario:hover { background: var(--purple-deep); }
+.primario:disabled { opacity: 0.7; cursor: progress; }
+.trocar { margin: var(--space-l) 0 0; text-align: center; font-size: 0.9375rem; }
+
+.rodape { border-top: 1px solid var(--border); padding: 20px; }
+.rodape nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 24px; font-size: 0.875rem; }
 
 .alertas { display: grid; gap: var(--space-xs); margin-bottom: var(--space-m); }
 .alerta { display: flex; justify-content: space-between; align-items: center; gap: var(--space-s); padding: 10px 12px; border-radius: 4px; }
 .alerta-erro { background: var(--fail-tint); color: var(--fail); }
 .alerta-sucesso { background: var(--ok-tint); color: var(--ok); }
 .alerta .fechar { border: 0; background: none; color: inherit; font-size: 1.25rem; line-height: 1; cursor: pointer; }
+
+/* Por último: precisa vencer as regras de cima. */
+@media (max-width: 860px) {
+  .tela-conta { grid-template-columns: minmax(0, 1fr); }
+  .lado-form { order: -1; }
+  .explica { padding: 32px 20px; }
+  .explica h2 { font-size: 1.5rem; }
+}
+
+@media (max-width: 600px) {
+  .barra-linha { min-height: 56px; }
+  .logo { height: 36px; }
+}

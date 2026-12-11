@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router'
 import BarraSuperior from './BarraSuperior'
+import Rodape from './componentes/Rodape'
 import Cadastro from './paginas/Cadastro'
 import EmConstrucao from './paginas/EmConstrucao'
 import Login from './paginas/Login'
@@ -19,6 +20,7 @@ export default function App() {
           <Route path="*" element={<EmConstrucao titulo="Página não encontrada" />} />
         </Routes>
       </main>
+      <Rodape />
     </>
   )
 }

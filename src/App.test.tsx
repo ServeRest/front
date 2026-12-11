@@ -22,3 +22,15 @@ test.each(['/login', '/cadastrarusuarios'])('%s não tem violação de acessibil
   const { container } = abrir(caminho)
   expect(await violacoesDeAcessibilidade(container)).toEqual([])
 })
+
+test('o rodapé leva ao Swagger, ao Lab, ao Status e ao repositório', () => {
+  abrir('/login')
+  const rodape = screen.getByRole('navigation', { name: 'Links do ServeRest' })
+  const links = [...rodape.querySelectorAll('a')].map(a => [a.textContent, a.getAttribute('href')])
+  expect(links).toEqual([
+    ['Swagger', 'https://serverest.dev/swagger'],
+    ['Lab da API', 'https://serverest.dev'],
+    ['Status', 'https://serverest.dev/status'],
+    ['Repositório no GitHub', 'https://github.com/ServeRest/front'],
+  ])
+})

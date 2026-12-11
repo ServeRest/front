@@ -89,3 +89,13 @@ test('o link Cadastre-se leva ao cadastro', () => {
   abrirLogin()
   expect(screen.getByTestId('cadastrar').getAttribute('href')).toBe('/cadastrarusuarios')
 })
+
+test('Mostrar senha troca só o tipo do campo, que mantém o data-testid do front antigo', () => {
+  abrirLogin()
+  const senha = screen.getByTestId('senha') as HTMLInputElement
+  expect(senha.type).toBe('password')
+  fireEvent.click(screen.getByRole('button', { name: 'Mostrar senha' }))
+  expect((screen.getByTestId('senha') as HTMLInputElement).type).toBe('text')
+  fireEvent.click(screen.getByRole('button', { name: 'Ocultar senha' }))
+  expect((screen.getByTestId('senha') as HTMLInputElement).type).toBe('password')
+})

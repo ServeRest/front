@@ -3,10 +3,20 @@ import { Link, useNavigate } from 'react-router'
 import { api } from '../api/cliente'
 import { mensagensDoErro } from '../api/mensagens'
 import Alertas from '../componentes/Alertas'
+import CampoDeSenha from '../componentes/CampoDeSenha'
+import TelaDeConta from '../componentes/TelaDeConta'
 import { salvarSessao } from '../sessao'
 
 // O antigo mostrava "Cadastro realizado com sucesso" por 3 s antes de entrar; as suítes conferem esse texto.
 const ESPERA_ANTES_DE_ENTRAR_MS = 3000
+
+const EXEMPLO = [
+  "cy.visit('/cadastrarusuarios')",
+  "cy.get('[data-testid=\"nome\"]').type('Beltrano')",
+  "cy.get('[data-testid=\"email\"]').type(`beltrano.${Date.now()}@qa.com`)",
+  "cy.get('[data-testid=\"password\"]').type('teste')",
+  "cy.get('[data-testid=\"cadastrar\"]').click()",
+]
 
 export default function Cadastro({ esperaAntesDeEntrar = ESPERA_ANTES_DE_ENTRAR_MS }) {
   const navegar = useNavigate()
@@ -44,28 +54,32 @@ export default function Cadastro({ esperaAntesDeEntrar = ESPERA_ANTES_DE_ENTRAR_
   }
 
   return (
-    <section className="formulario">
-      <h1>Cadastro</h1>
+    <TelaDeConta titulo="Cadastro" subtitulo="Crie uma conta de teste. Use um e-mail só seu: a API é compartilhada." exemplo={EXEMPLO}>
       {sucesso && <Alertas tipo="sucesso" mensagens={[sucesso]} />}
       <Alertas key={envio} tipo="erro" mensagens={erros} />
       <form onSubmit={cadastrar}>
-        <label htmlFor="nome">Nome</label>
-        <input id="nome" data-testid="nome" name="nome" type="text" placeholder="Digite seu nome"
-          autoComplete="name" onChange={e => setNome(e.target.value)} />
-        <label htmlFor="email">E-mail</label>
-        <input id="email" data-testid="email" name="email" type="email" placeholder="Digite seu email"
-          autoComplete="username" onChange={e => setEmail(e.target.value)} />
-        <label htmlFor="password">Senha</label>
-        <input id="password" data-testid="password" name="password" type="password" placeholder="Digite sua senha"
-          autoComplete="new-password" onChange={e => setPassword(e.target.value)} />
+        <div className="campo">
+          <label htmlFor="nome">Nome</label>
+          <input id="nome" data-testid="nome" name="nome" type="text" placeholder="Digite seu nome"
+            autoComplete="name" onChange={e => setNome(e.target.value)} />
+        </div>
+        <div className="campo">
+          <label htmlFor="email">E-mail</label>
+          <input id="email" data-testid="email" name="email" type="email" placeholder="Digite seu email"
+            autoComplete="username" onChange={e => setEmail(e.target.value)} />
+        </div>
+        <div className="campo">
+          <label htmlFor="password">Senha</label>
+          <CampoDeSenha id="password" testid="password" autoComplete="new-password" onChange={setPassword} />
+        </div>
         <label className="caixa">
           <input id="administrador" data-testid="checkbox" name="administrador" type="checkbox"
             onChange={e => setAdministrador(e.target.checked)} />
           Cadastrar como administrador?
         </label>
-        <button data-testid="cadastrar" type="submit" disabled={enviando}>Cadastrar</button>
+        <button className="primario" data-testid="cadastrar" type="submit" disabled={enviando}>Cadastrar</button>
       </form>
-      <p>Já é cadastrado? <Link data-testid="entrar" to="/login">Entrar</Link></p>
-    </section>
+      <p className="trocar">Já é cadastrado? <Link data-testid="entrar" to="/login">Entrar</Link></p>
+    </TelaDeConta>
   )
 }
