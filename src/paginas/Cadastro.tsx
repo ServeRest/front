@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import { api } from '../api/cliente'
 import { mensagensDoErro } from '../api/mensagens'
 import Alertas from '../componentes/Alertas'
-import CampoDeSenha from '../componentes/CampoDeSenha'
+import CamposDeUsuario, { type ValoresDeUsuario } from '../componentes/CamposDeUsuario'
 import TelaDeConta from '../componentes/TelaDeConta'
 import { salvarSessao } from '../sessao'
 
@@ -20,10 +20,8 @@ const EXEMPLO = [
 
 export default function Cadastro({ esperaAntesDeEntrar = ESPERA_ANTES_DE_ENTRAR_MS }) {
   const navegar = useNavigate()
-  const [nome, setNome] = useState<string>()
-  const [email, setEmail] = useState<string>()
-  const [password, setPassword] = useState<string>()
-  const [administrador, setAdministrador] = useState(false)
+  const [valores, setValores] = useState<ValoresDeUsuario>({ administrador: false })
+  const { nome, email, password, administrador } = valores
   const [erros, setErros] = useState<string[]>([])
   const [sucesso, setSucesso] = useState<string>()
   const [destino, setDestino] = useState<string>()
@@ -58,25 +56,7 @@ export default function Cadastro({ esperaAntesDeEntrar = ESPERA_ANTES_DE_ENTRAR_
       {sucesso && <Alertas tipo="sucesso" mensagens={[sucesso]} />}
       <Alertas key={envio} tipo="erro" mensagens={erros} />
       <form onSubmit={cadastrar}>
-        <div className="campo">
-          <label htmlFor="nome">Nome</label>
-          <input id="nome" data-testid="nome" name="nome" type="text" placeholder="Digite seu nome"
-            autoComplete="name" onChange={e => setNome(e.target.value)} />
-        </div>
-        <div className="campo">
-          <label htmlFor="email">E-mail</label>
-          <input id="email" data-testid="email" name="email" type="email" placeholder="Digite seu email"
-            autoComplete="username" onChange={e => setEmail(e.target.value)} />
-        </div>
-        <div className="campo">
-          <label htmlFor="password">Senha</label>
-          <CampoDeSenha id="password" testid="password" autoComplete="new-password" onChange={setPassword} />
-        </div>
-        <label className="caixa">
-          <input id="administrador" data-testid="checkbox" name="administrador" type="checkbox"
-            onChange={e => setAdministrador(e.target.checked)} />
-          Cadastrar como administrador?
-        </label>
+        <CamposDeUsuario onChange={mudanca => setValores({ ...valores, ...mudanca })} />
         <button className="primario" data-testid="cadastrar" type="submit" disabled={enviando}>Cadastrar</button>
       </form>
       <p className="trocar">Já é cadastrado? <Link data-testid="entrar" to="/login">Entrar</Link></p>

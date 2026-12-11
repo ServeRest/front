@@ -110,6 +110,44 @@ main:focus { outline: none; }
 .alerta-sucesso { background: var(--ok-tint); color: var(--ok); }
 .alerta .fechar { border: 0; background: none; color: inherit; font-size: 1.25rem; line-height: 1; cursor: pointer; }
 
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Administração */
+.menu-admin {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-s) var(--space-l); padding: 10px 20px;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+}
+.menu-admin ul { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 0; padding: 0; list-style: none; }
+.menu-admin a { display: block; padding: 6px 10px; border-radius: 6px; color: var(--ink); font-weight: 600; font-size: 0.9375rem; text-decoration: none; }
+.menu-admin a:hover { background: var(--hover); }
+.menu-admin a.active { background: var(--accent-tint); color: var(--accent); }
+.sair { margin-left: auto; padding: 6px 14px; border: 1px solid var(--control); border-radius: 6px; background: none; font-weight: 600; cursor: pointer; }
+.sair:hover { background: var(--hover); }
+.pagina-admin { width: 100%; max-width: 72rem; margin: 0 auto; padding: var(--space-2xl) 20px; }
+.pagina-admin h1 { margin: 0 0 var(--space-m); font-size: 2rem; }
+.lead { margin: 0 0 var(--space-xl); color: var(--graphite); font-size: 1.0625rem; }
+.cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: var(--space-l); margin: 0; padding: 0; list-style: none; }
+.cartao-acao { display: flex; flex-direction: column; padding: 20px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); box-shadow: var(--shadow); }
+.cartao-acao h2 { margin: 0 0 var(--space-s); font-size: 1.125rem; }
+.cartao-acao p { flex: 1; margin: 0 0 var(--space-l); color: var(--graphite); font-size: 0.9375rem; }
+.botao { align-self: flex-start; padding: 8px 16px; border-radius: 6px; background: var(--purple); color: var(--on-purple); font-weight: 600; text-decoration: none; }
+.botao:hover { background: var(--purple-deep); }
+.cartao-form { max-width: 32rem; }
+.campo textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--control); border-radius: 6px; background: var(--input-bg); resize: vertical; }
+.campo input[type="file"] { padding: 8px; }
+.tabela-rolagem { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.tabela { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+.tabela th, .tabela td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.tabela th { background: var(--band); font-weight: 600; white-space: nowrap; }
+.tabela tbody tr:last-child td { border-bottom: 0; }
+.tabela tbody tr:nth-child(even) { background: var(--well); }
+.acoes { display: flex; gap: var(--space-s); }
+.acoes button { padding: 5px 12px; border-radius: 6px; font-size: 0.875rem; font-weight: 600; cursor: pointer; }
+.secundario { border: 1px solid var(--control); background: var(--surface); }
+.perigo { border: 1px solid var(--fail); background: none; color: var(--fail); }
+.perigo:hover { background: var(--fail-tint); }
+.vazia { padding: 24px; border: 1px dashed var(--border); border-radius: 10px; text-align: center; color: var(--graphite); }
+
 /* Por último: precisa vencer as regras de cima. */
 @media (max-width: 860px) {
   .tela-conta { grid-template-columns: minmax(0, 1fr); }
@@ -119,6 +157,7 @@ main:focus { outline: none; }
 }
 
 @media (max-width: 600px) {
+  .sair { margin-left: 0; }
   .barra-linha { min-height: 56px; }
   .logo { height: 36px; }
 }

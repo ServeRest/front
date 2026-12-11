@@ -48,6 +48,27 @@ export type NovoUsuario = {
   administrador: boolean
 }
 
+export type Produto = {
+  _id: string
+  nome: string
+  preco: number
+  descricao: string
+  quantidade: number
+  imagem?: string
+}
+
+// Os campos chegam do formulário como texto. A API recusa preço e quantidade em texto, então viram número; campo
+// vazio segue vazio para a API apontar o que falta, como no front antigo.
+export type NovoProduto = {
+  nome?: string
+  preco?: string
+  descricao?: string
+  quantidade?: string
+  imagem?: string
+}
+
+const paraNumero = (valor?: string) => (valor === undefined || valor === '' ? valor : Number(valor))
+
 export function criarClienteDaApi(baseUrl: string = API_PADRAO) {
   return {
     async login(email?: string, password?: string): Promise<string> {
@@ -74,6 +95,46 @@ export function criarClienteDaApi(baseUrl: string = API_PADRAO) {
         body: JSON.stringify({ ...dados, administrador: String(administrador) }),
       })
       const { message } = await lerResposta<{ message: string, _id: string }>(resposta)
+      return message
+    },
+
+    async listarUsuarios(): Promise<Usuario[]> {
+      const { usuarios } = await lerResposta<{ quantidade: number, usuarios: Usuario[] }>(await fetch(`${baseUrl}/usuarios`))
+      return usuarios
+    },
+
+    async excluirUsuario(id: string): Promise<string> {
+      const resposta = await fetch(`${baseUrl}/usuarios/${encodeURIComponent(id)}`, { method: 'DELETE' })
+      const { message } = await lerResposta<{ message: string }>(resposta)
+      return message
+    },
+
+    async listarProdutos(): Promise<Produto[]> {
+      const { produtos } = await lerResposta<{ quantidade: number, produtos: Produto[] }>(await fetch(`${baseUrl}/produtos`))
+      return produtos
+    },
+
+    async cadastrarProduto(token: string, { preco, quantidade, imagem, ...dados }: NovoProduto): Promise<string> {
+      const resposta = await fetch(`${baseUrl}/produtos`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: token },
+        body: JSON.stringify({
+          ...dados,
+          preco: paraNumero(preco),
+          quantidade: paraNumero(quantidade),
+          imagem: imagem || undefined,
+        }),
+      })
+      const { message } = await lerResposta<{ message: string, _id: string }>(resposta)
+      return message
+    },
+
+    async excluirProduto(token: string, id: string): Promise<string> {
+      const resposta = await fetch(`${baseUrl}/produtos/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: { Authorization: token },
+      })
+      const { message } = await lerResposta<{ message: string }>(resposta)
       return message
     },
   }

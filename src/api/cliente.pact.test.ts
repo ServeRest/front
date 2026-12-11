@@ -17,7 +17,13 @@ const pact = new PactV4({
 const ESTADO = {
   ADMIN_DA_SEMENTE: 'existe o usuário administrador da semente',
   SEM_BELTRANO: 'não existe usuário com o e-mail beltrano@qa.com.br',
+  USUARIO_DO_CONTRATO: 'existe um usuário não administrador com o id usuarioPactFront',
+  PRODUTO_DO_CONTRATO: 'existe um produto chamado Produto do Front com o id produtoPactFront',
+  SEM_MOUSE_E_TECLADO: 'não existem os produtos Mouse do Front e Teclado do Front',
 }
+
+// Um token qualquer no formato certo: na verificação, a API troca pelo token de um login real do admin.
+const TOKEN = 'Bearer eyJhbGciOiJIUzI1NiJ9.e30.c2ln'
 
 const admin = { email: 'fulano@qa.com', password: 'teste' }
 const beltrano = { nome: 'Beltrano', email: 'beltrano@qa.com.br', password: 'teste', administrador: 'false' }
@@ -161,5 +167,120 @@ describe('Pact entre o Front (novo) e a ServeRest - API Rest', () => {
         expect(erro).toBeInstanceOf(ErroDaApi)
         expect(erro.status).toBe(400)
         expect(erro.message).toBe('Este email já está sendo usado')
+      }))
+  it('GET /usuarios lista os usuários para o administrador', () =>
+    pact
+      .addInteraction()
+      .given(ESTADO.USUARIO_DO_CONTRATO)
+      .uponReceiving('uma listagem de usuários')
+      .withRequest('GET', '/usuarios')
+      .willRespondWith(200, (resposta) => {
+        resposta.headers(headersDaResposta).jsonBody({
+          quantidade: like(2),
+          usuarios: eachLike({
+            nome: like('Usuário do contrato do front'),
+            email: like('usuario.pact.front@qa.com'),
+            password: like('teste'),
+            administrador: regex('^(true|false)$', 'false'),
+            _id: like('usuarioPactFront'),
+          }),
+        })
+      })
+      .executeTest(async (servidor) => {
+        const usuarios = await criarClienteDaApi(servidor.url).listarUsuarios()
+        expect(usuarios[0]._id).toBe('usuarioPactFront')
+      }))
+
+  it('DELETE /usuarios/:id exclui o usuário', () =>
+    pact
+      .addInteraction()
+      .given(ESTADO.USUARIO_DO_CONTRATO)
+      .uponReceiving('uma exclusão de usuário sem carrinho')
+      .withRequest('DELETE', '/usuarios/usuarioPactFront')
+      .willRespondWith(200, (resposta) => {
+        resposta.headers(headersDaResposta).jsonBody({ message: like('Registro excluído com sucesso') })
+      })
+      .executeTest(async (servidor) => {
+        expect(await criarClienteDaApi(servidor.url).excluirUsuario('usuarioPactFront')).toBe('Registro excluído com sucesso')
+      }))
+
+  it('GET /produtos lista os produtos', () =>
+    pact
+      .addInteraction()
+      .given(ESTADO.PRODUTO_DO_CONTRATO)
+      .uponReceiving('uma listagem de produtos')
+      .withRequest('GET', '/produtos')
+      .willRespondWith(200, (resposta) => {
+        resposta.headers(headersDaResposta).jsonBody({
+          quantidade: like(1),
+          produtos: eachLike({
+            nome: like('Produto do Front'),
+            preco: like(100),
+            descricao: like('Produto do contrato do front'),
+            quantidade: like(10),
+            _id: like('produtoPactFront'),
+          }),
+        })
+      })
+      .executeTest(async (servidor) => {
+        const produtos = await criarClienteDaApi(servidor.url).listarProdutos()
+        expect(produtos[0].preco).toBe(100)
+      }))
+
+  it('POST /produtos cadastra com o token do administrador', () =>
+    pact
+      .addInteraction()
+      .given(ESTADO.SEM_MOUSE_E_TECLADO)
+      .uponReceiving('um cadastro de produto com preço e quantidade numéricos')
+      .withRequest('POST', '/produtos', (requisicao) => {
+        requisicao
+          .headers({ 'Content-Type': 'application/json', Authorization: like(TOKEN) })
+          .jsonBody({ nome: 'Mouse do Front', preco: 100, descricao: 'Sem fio', quantidade: 5 })
+      })
+      .willRespondWith(201, (resposta) => {
+        resposta.headers(headersDaResposta).jsonBody({
+          message: like('Cadastro realizado com sucesso'),
+          _id: like('jogfODIlXsqxNFS2'),
+        })
+      })
+      .executeTest(async (servidor) => {
+        const mensagem = await criarClienteDaApi(servidor.url)
+          .cadastrarProduto(TOKEN, { nome: 'Mouse do Front', preco: '100', descricao: 'Sem fio', quantidade: '5' })
+        expect(mensagem).toBe('Cadastro realizado com sucesso')
+      }))
+
+  it('POST /produtos sem o preço devolve a mensagem do campo', () =>
+    pact
+      .addInteraction()
+      .given(ESTADO.SEM_MOUSE_E_TECLADO)
+      .uponReceiving('um cadastro de produto sem o preço')
+      .withRequest('POST', '/produtos', (requisicao) => {
+        requisicao
+          .headers({ 'Content-Type': 'application/json', Authorization: like(TOKEN) })
+          .jsonBody({ nome: 'Teclado do Front', descricao: 'Mecânico', quantidade: 3 })
+      })
+      .willRespondWith(400, (resposta) => {
+        resposta.headers(headersDaResposta).jsonBody({ preco: like('preco é obrigatório') })
+      })
+      .executeTest(async (servidor) => {
+        const erro = await criarClienteDaApi(servidor.url)
+          .cadastrarProduto(TOKEN, { nome: 'Teclado do Front', descricao: 'Mecânico', quantidade: '3' })
+          .catch(e => e)
+        expect(erro.mensagens).toEqual(['preco é obrigatório'])
+      }))
+
+  it('DELETE /produtos/:id exclui com o token do administrador', () =>
+    pact
+      .addInteraction()
+      .given(ESTADO.PRODUTO_DO_CONTRATO)
+      .uponReceiving('uma exclusão de produto que não está em carrinho')
+      .withRequest('DELETE', '/produtos/produtoPactFront', (requisicao) => {
+        requisicao.headers({ Authorization: like(TOKEN) })
+      })
+      .willRespondWith(200, (resposta) => {
+        resposta.headers(headersDaResposta).jsonBody({ message: like('Registro excluído com sucesso') })
+      })
+      .executeTest(async (servidor) => {
+        expect(await criarClienteDaApi(servidor.url).excluirProduto(TOKEN, 'produtoPactFront')).toBe('Registro excluído com sucesso')
       }))
 })

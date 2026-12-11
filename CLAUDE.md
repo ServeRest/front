@@ -37,6 +37,9 @@ As suítes que as pessoas já escreveram para o front antigo (ramo `legado`) pre
   (`src/api/mensagens.ts`).
 - Formulários sem `required` e sem `noValidate`: campo em branco vai à API, e campo não tocado vai ausente do
   JSON ("é obrigatório", não "não pode ficar em branco").
+- Ids novos só se somam aos antigos: cada linha das listas do admin tem `usuario-<_id>` ou `produto-<_id>`.
+- Rotas que exigem sessão só conferem se há token salvo, como o antigo; token vencido entra e a API recusa a
+  chamada, e a tela mostra a mensagem dela.
 - Interação Pact com corpo `{}` trava o verificador na API (o proxy não repassa o corpo); usar pelo menos um campo.
 
 ## Identidade visual
