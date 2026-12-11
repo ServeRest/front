@@ -17,6 +17,7 @@
 }
 
 * { box-sizing: border-box; }
+button, input, select, textarea { font: inherit; color: inherit; }
 
 body {
   margin: 0;
@@ -53,3 +54,22 @@ main { max-width: 40rem; margin: 0 auto; padding: var(--space-2xl) 20px; }
   .barra-linha { min-height: 56px; }
   .logo { height: 36px; }
 }
+
+.formulario { max-width: 24rem; margin: 0 auto; }
+.formulario form { display: grid; gap: var(--space-s); }
+.formulario label { font-weight: 600; margin-top: var(--space-s); }
+.formulario input[type="text"], .formulario input[type="email"], .formulario input[type="password"] {
+  padding: 8px 10px; border: 1px solid var(--control); border-radius: 4px; background: var(--input-bg); color: var(--ink);
+}
+.formulario .caixa { display: flex; align-items: center; gap: var(--space-s); font-weight: 400; }
+.formulario button[type="submit"] {
+  margin-top: var(--space-m); padding: 10px 16px; border: 0; border-radius: 4px;
+  background: var(--purple); color: var(--on-purple); font-weight: 600; cursor: pointer;
+}
+.formulario button[type="submit"]:disabled { opacity: 0.7; cursor: progress; }
+
+.alertas { display: grid; gap: var(--space-xs); margin-bottom: var(--space-m); }
+.alerta { display: flex; justify-content: space-between; align-items: center; gap: var(--space-s); padding: 10px 12px; border-radius: 4px; }
+.alerta-erro { background: var(--fail-tint); color: var(--fail); }
+.alerta-sucesso { background: var(--ok-tint); color: var(--ok); }
+.alerta .fechar { border: 0; background: none; color: inherit; font-size: 1.25rem; line-height: 1; cursor: pointer; }

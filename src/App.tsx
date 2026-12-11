@@ -1,16 +1,23 @@
+import { Navigate, Route, Routes } from 'react-router'
 import BarraSuperior from './BarraSuperior'
+import Cadastro from './paginas/Cadastro'
+import EmConstrucao from './paginas/EmConstrucao'
+import Login from './paginas/Login'
 
+// As rotas mantêm os caminhos do front antigo: as suítes existentes visitam essas URLs diretamente.
 export default function App() {
   return (
     <>
       <BarraSuperior />
       <main id="conteudo" tabIndex={-1}>
-        <h1>Pratique E2E</h1>
-        <p>
-          O front novo do ServeRest está em construção. Enquanto isso, o front atual continua em{' '}
-          <a href="https://front.serverest.dev">front.serverest.dev</a> e a API em{' '}
-          <a href="https://serverest.dev">serverest.dev</a>.
-        </p>
+        <Routes>
+          <Route path="/" element={<Navigate to="/login" replace />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/cadastrarusuarios" element={<Cadastro />} />
+          <Route path="/home" element={<EmConstrucao titulo="Home" />} />
+          <Route path="/admin/home" element={<EmConstrucao titulo="Home do administrador" />} />
+          <Route path="*" element={<EmConstrucao titulo="Página não encontrada" />} />
+        </Routes>
       </main>
     </>
   )

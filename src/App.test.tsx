@@ -1,16 +1,24 @@
 import { render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { expect, test } from 'vitest'
 import App from './App'
 import { violacoesDeAcessibilidade } from './teste/acessibilidade'
 
-test('mostra o título e os links para o front atual e a API', () => {
-  render(<App />)
-  expect(screen.getByRole('heading', { level: 1, name: 'Pratique E2E' })).toBeTruthy()
-  expect(screen.getByRole('link', { name: 'front.serverest.dev' }).getAttribute('href')).toBe('https://front.serverest.dev')
-  expect(screen.getByRole('link', { name: 'serverest.dev' }).getAttribute('href')).toBe('https://serverest.dev')
+function abrir(caminho: string) {
+  return render(<MemoryRouter initialEntries={[caminho]}><App /></MemoryRouter>)
+}
+
+test('a raiz leva ao login, como no front antigo', () => {
+  abrir('/')
+  expect(screen.getByRole('heading', { name: 'Login' })).toBeTruthy()
 })
 
-test('não tem violação de acessibilidade detectável pelo axe', async () => {
-  const { container } = render(<App />)
+test('um caminho desconhecido mostra que a página não existe', () => {
+  abrir('/nao-existe')
+  expect(screen.getByRole('heading', { name: 'Página não encontrada' })).toBeTruthy()
+})
+
+test.each(['/login', '/cadastrarusuarios'])('%s não tem violação de acessibilidade detectável pelo axe', async (caminho) => {
+  const { container } = abrir(caminho)
   expect(await violacoesDeAcessibilidade(container)).toEqual([])
 })

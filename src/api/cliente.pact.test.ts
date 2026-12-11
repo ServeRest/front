@@ -20,6 +20,7 @@ const ESTADO = {
 }
 
 const admin = { email: 'fulano@qa.com', password: 'teste' }
+const beltrano = { nome: 'Beltrano', email: 'beltrano@qa.com.br', password: 'teste', administrador: 'false' }
 
 // O front novo roda em outro domínio: sem este header o navegador descarta a resposta.
 const headersDaResposta = {
@@ -103,5 +104,62 @@ describe('Pact entre o Front (novo) e a ServeRest - API Rest', () => {
       })
       .executeTest(async (servidor) => {
         expect(await criarClienteDaApi(servidor.url).buscarUsuarioPorEmail('beltrano@qa.com.br')).toBeNull()
+      }))
+  // Com corpo {} o proxy do verificador na API não repassa a requisição e ela expira; o caso sem nenhum campo fica
+  // no teste de componente do login. Aqui basta um campo faltando para fixar o formato "uma mensagem por campo".
+  it('POST /login sem a senha devolve a mensagem do campo', () =>
+    pact
+      .addInteraction()
+      .given(ESTADO.ADMIN_DA_SEMENTE)
+      .uponReceiving('um login sem a senha')
+      .withRequest('POST', '/login', (requisicao) => {
+        requisicao.headers({ 'Content-Type': 'application/json' }).jsonBody({ email: admin.email })
+      })
+      .willRespondWith(400, (resposta) => {
+        resposta.headers(headersDaResposta).jsonBody({ password: like('password é obrigatório') })
+      })
+      .executeTest(async (servidor) => {
+        const erro = await criarClienteDaApi(servidor.url).login(admin.email).catch(e => e)
+        expect(erro).toBeInstanceOf(ErroDaApi)
+        expect(erro.mensagens).toEqual(['password é obrigatório'])
+      }))
+
+  it('POST /usuarios cadastra quem ainda não existe', () =>
+    pact
+      .addInteraction()
+      .given(ESTADO.SEM_BELTRANO)
+      .uponReceiving('um cadastro de usuário com e-mail novo')
+      .withRequest('POST', '/usuarios', (requisicao) => {
+        requisicao.headers({ 'Content-Type': 'application/json' }).jsonBody(beltrano)
+      })
+      .willRespondWith(201, (resposta) => {
+        resposta.headers(headersDaResposta).jsonBody({
+          message: like('Cadastro realizado com sucesso'),
+          _id: like('jogfODIlXsqxNFS2'),
+        })
+      })
+      .executeTest(async (servidor) => {
+        const mensagem = await criarClienteDaApi(servidor.url).cadastrarUsuario({ ...beltrano, administrador: false })
+        expect(mensagem).toBe('Cadastro realizado com sucesso')
+      }))
+
+  it('POST /usuarios com e-mail já usado devolve a mensagem que a tela mostra', () =>
+    pact
+      .addInteraction()
+      .given(ESTADO.ADMIN_DA_SEMENTE)
+      .uponReceiving('um cadastro de usuário com o e-mail do administrador da semente')
+      .withRequest('POST', '/usuarios', (requisicao) => {
+        requisicao.headers({ 'Content-Type': 'application/json' }).jsonBody({ ...beltrano, email: admin.email })
+      })
+      .willRespondWith(400, (resposta) => {
+        resposta.headers(headersDaResposta).jsonBody({ message: like('Este email já está sendo usado') })
+      })
+      .executeTest(async (servidor) => {
+        const erro = await criarClienteDaApi(servidor.url)
+          .cadastrarUsuario({ ...beltrano, email: admin.email, administrador: false })
+          .catch(e => e)
+        expect(erro).toBeInstanceOf(ErroDaApi)
+        expect(erro.status).toBe(400)
+        expect(erro.message).toBe('Este email já está sendo usado')
       }))
 })

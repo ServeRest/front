@@ -26,6 +26,19 @@ Orientação para sessões do Claude neste repositório. Fatos lidos em 2026-12-
 6. Toda tela ganha um teste com `violacoesDeAcessibilidade` (axe no jsdom, `src/teste/acessibilidade.ts`). O
    contraste de cor não é medido no jsdom e fica para o navegador.
 
+## Compatibilidade com o front antigo
+
+As suítes que as pessoas já escreveram para o front antigo (ramo `legado`) precisam passar no novo sem mudança.
+
+- Mesmos caminhos de rota, mesmos `data-testid` e mesmos `placeholder`s (seletores comuns nessas suítes).
+- Mesmas chaves no `localStorage`: `serverest/userEmail`, `serverest/userToken` e `serverest/userNome`
+  (`src/sessao.ts`). Há suítes que entram por elas sem passar pelo login.
+- Mensagens da API na tela como no antigo: uma caixa por mensagem, só a primeira letra maiúscula
+  (`src/api/mensagens.ts`).
+- Formulários sem `required` e sem `noValidate`: campo em branco vai à API, e campo não tocado vai ausente do
+  JSON ("é obrigatório", não "não pode ficar em branco").
+- Interação Pact com corpo `{}` trava o verificador na API (o proxy não repassa o corpo); usar pelo menos um campo.
+
 ## Identidade visual
 
 Tokens de cor e espaço (`src/estilo/tokens.css`), fontes (`public/fontes/`) e logo vêm do lab do serverest.dev,
