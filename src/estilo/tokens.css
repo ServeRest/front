@@ -1,0 +1,182 @@
+/* Gerado por scripts/copiar-identidade.mjs a partir de ServeRest/ServeRest@89c138f, src/lab/public/base.css. */
+
+/* Não editar à mão: rodar o roteiro de novo. */
+
+:root {
+  /* Ritmo vertical: uma escala só, em rem (cresce com o tamanho do texto). Dentro de uma seção, os
+     passos pequenos; entre seções, os grandes. */
+  --space-xs: 0.25rem;  /* um rótulo e a sua legenda; linhas de uma mesma legenda */
+  --space-s: 0.5rem;    /* título de seção e a primeira linha; o respiro de cada linha de tabela */
+  --space-m: 0.75rem;   /* partes de uma seção: título e descrição, barra e Copiar como curl */
+  --space-l: 1rem;      /* abas e painel; tabela e a nota do token; acima do campo Authorization */
+  --space-xl: 1.5rem;   /* entre seções; o topo e o fim da zona */
+  --space-2xl: 2rem;    /* antes das abas, a maior divisão da zona */
+  /* Barra superior: igual nos dois esquemas. */
+  --bar-bg: #000000;
+  --bar-fg: #ffffff;
+  --bar-muted: #b9bcc4;
+  --bar-notice: #d7b4ff;
+  /* Marca */
+  --purple: #7900e2;
+  --purple-deep: #5e00b0;
+  --on-purple: #ffffff;
+  /* Roxo usado como texto, seleção e foco: no escuro ele clareia para manter o contraste. */
+  --accent: #7900e2;
+  --accent-strong: #5e00b0;
+  --accent-tint: #f1e6fc;
+  --focus: #7900e2;
+  /* Texto sobre o roxo cheio (a contagem com envios novos). */
+  --on-accent: #ffffff;
+  /* Aba de pasta não escolhida: cinza já em repouso, um degrau mais escura ao passar o mouse. A escolhida
+     tem o fundo do painel e, nos dois cantos de baixo, uma curva côncava de --flare px (cabe no vão de 4 px
+     entre as abas). */
+  --tab-idle: #e4e7eb;
+  --tab-idle-hover: #d8dce1;
+  --flare: 5px;
+  /* No bloco escuro, as opções do curl (-X, -H, -d). */
+  --code-flag: #d3b5ff;
+  /* O fundo do editor do corpo, o código que o aluno escreve (os outros campos continuam brancos). */
+  --editor-bg: #f6f7f9;
+  /* Faixa de título de seção: um degrau abaixo da zona, entre duas linhas. */
+  --band: #f2f3f5;
+  /* A barra de rolagem fina da lista de Rotas, num cinza discreto. */
+  --scroll-thumb: #b9bdc5;
+  /* O esqueleto da resposta e o brilho que passa por ele. */
+  --skel: var(--seg-idle);
+  --skel-shine: #ffffff;
+  /* Largura da quarta coluna (Histórico): a maior largura da coluna da esquerda. */
+  --hist-w: 23rem;
+  /* Superfícies: a página fica um degrau abaixo das zonas. */
+  --canvas: #eceef1;
+  --surface: #ffffff;
+  --input-bg: #ffffff;
+  --well: #f2f3f5;
+  --hover: #f2f3f5;
+  --ink: #3b4151;
+  --graphite: #5d6270;
+  /* Uma cor de borda só: zonas, regras e linhas das colunas. */
+  --border: #d6d9de;
+  /* A borda dos controles passa de 3:1 também sobre o cinza das faixas (#f2f3f5). */
+  --control: #878b95;
+  --ok: #156b2f;
+  --ok-tint: #e8f5ec;
+  --fail: #c4231c;
+  --fail-tint: #fdeeed;
+  --warn: #8a5300;
+  --warn-tint: #fff3d6;
+  /* Cores de método do Swagger, exatas, com letra preta no selo. */
+  --m-get: #61affe;
+  --m-post: #49cc90;
+  --m-put: #fca130;
+  --m-patch: #50e3c2;
+  --m-delete: #f93e3e;
+  --on-method: #000000;
+  --route-tint: 7%;
+  --route-tint-delete: 4.5%;
+  --route-hover: 13%;
+  --bar-tint: 10%;
+  --seg-idle: #d6d9de;
+  --seg-response: #000000;
+  /* Bloco escuro de resposta do Swagger */
+  --code-bg: #333333;
+  --code-fg: #ffffff;
+  --json-key: #ffffff;
+  --json-str: #a2fca2;
+  --json-num: #fcc28c;
+  --json-lit: #d3b5ff;
+  /* As cores da marca nas logos do rodapé e nas setas do Resultado vazio. */
+  --logo-ink: #282828;
+  --logo-accent: #7900e2;
+  --shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  --font-head: "Titillium Web", sans-serif;
+  --font-ui: "Open Sans", sans-serif;
+  --font-code: "Source Code Pro", ui-monospace, monospace;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --logo-ink: #e4e6eb;
+  --logo-accent: #c39bff;
+  --shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+  --accent: #c39bff;
+  --accent-strong: #d8bdff;
+  --accent-tint: #2e2245;
+  --focus: #c39bff;
+  --on-accent: #111215;
+  --tab-idle: #30343c;
+  --tab-idle-hover: #3b4049;
+  --editor-bg: #30343c;
+  --band: #24272d;
+  --scroll-thumb: #4b505a;
+  --skel-shine: #575d69;
+  --canvas: #111215;
+  --surface: #1b1d22;
+  --input-bg: #131418;
+  --well: #25282e;
+  --hover: #262930;
+  --ink: #e4e6eb;
+  --graphite: #a8adb8;
+  --border: #363a43;
+  --control: #7a808c;
+  --ok: #6dd391;
+  --ok-tint: #16281d;
+  --fail: #ff8b82;
+  --fail-tint: #3a1f20;
+  --warn: #f1b55a;
+  --warn-tint: #352a12;
+  --route-tint: 9%;
+  --route-tint-delete: 7%;
+  --route-hover: 16%;
+  --bar-tint: 13%;
+  --seg-idle: #3d414b;
+  --seg-response: #e4e6eb;
+  --code-bg: #0d0e11;
+  --code-fg: #eceef2;
+  --json-key: #eceef2;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+  --logo-ink: #e4e6eb;
+  --logo-accent: #c39bff;
+  --shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+  --accent: #c39bff;
+  --accent-strong: #d8bdff;
+  --accent-tint: #2e2245;
+  --focus: #c39bff;
+  --on-accent: #111215;
+  --tab-idle: #30343c;
+  --tab-idle-hover: #3b4049;
+  --editor-bg: #30343c;
+  --band: #24272d;
+  --scroll-thumb: #4b505a;
+  --skel-shine: #575d69;
+  --canvas: #111215;
+  --surface: #1b1d22;
+  --input-bg: #131418;
+  --well: #25282e;
+  --hover: #262930;
+  --ink: #e4e6eb;
+  --graphite: #a8adb8;
+  --border: #363a43;
+  --control: #7a808c;
+  --ok: #6dd391;
+  --ok-tint: #16281d;
+  --fail: #ff8b82;
+  --fail-tint: #3a1f20;
+  --warn: #f1b55a;
+  --warn-tint: #352a12;
+  --route-tint: 9%;
+  --route-tint-delete: 7%;
+  --route-hover: 16%;
+  --bar-tint: 13%;
+  --seg-idle: #3d414b;
+  --seg-response: #e4e6eb;
+  --code-bg: #0d0e11;
+  --code-fg: #eceef2;
+  --json-key: #eceef2;
+  color-scheme: dark;
+  }
+}
+
