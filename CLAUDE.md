@@ -26,6 +26,13 @@ Orientação para sessões do Claude neste repositório. Fatos lidos em 2026-12-
 6. Toda tela ganha um teste com `violacoesDeAcessibilidade` (axe no jsdom, `src/teste/acessibilidade.ts`). O
    contraste de cor não é medido no jsdom e fica para o navegador.
 
+## Identidade visual
+
+Tokens de cor e espaço (`src/estilo/tokens.css`), fontes (`public/fontes/`) e logo vêm do lab do serverest.dev,
+copiados por `node scripts/copiar-identidade.mjs <clone do ServeRest> [ref]`. O cabeçalho de `tokens.css` diz o
+commit de origem. Não editar a cópia à mão e não carregar nada do serverest.dev em tempo de execução (egress).
+A barra (`src/BarraSuperior.tsx`) é reimplementada aqui, sem código compartilhado com a do lab.
+
 ## Git
 
 PR contra `main`, histórico linear, merge por rebase, conventional commits em português, mensagem explicando o
