@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 type Props = {
   titulo: string
   subtitulo: string
-  // O primeiro teste que a pessoa escreveria contra esta tela, com os data-testid reais dela.
+  // O primeiro teste que a pessoa escreveria contra esta tela, por papel e rótulo, como o site ensina.
   exemplo: string[]
   children: ReactNode
 }
@@ -24,7 +24,7 @@ export default function TelaDeConta({ titulo, subtitulo, exemplo, children }: Pr
           <li>Escreva o primeiro teste contra esta tela</li>
           <li>Prepare os dados pela API e deixe os testes rápidos</li>
         </ol>
-        <pre className="exemplo" aria-label="Exemplo de teste em Cypress"><code>{exemplo.join('\n')}</code></pre>
+        <pre className="exemplo" aria-label="Exemplo de teste em Playwright"><code>{exemplo.join('\n')}</code></pre>
       </aside>
       <div className="lado-form">
         <section className="cartao">

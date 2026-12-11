@@ -16,11 +16,11 @@ export default function ListaDeUsuarios() {
   const [tentativa, setTentativa] = useState(0)
   const [aExcluir, setAExcluir] = useState<Usuario | null>(null)
 
-  // O próprio usuário é barrado antes de perguntar, como no antigo, que mostrava a mensagem no clique.
+  // O próprio usuário é barrado antes de perguntar: excluí-lo derrubaria a sessão no meio da tela.
   function pedirConfirmacao(usuario: Usuario) {
     if (usuario.email === lerSessao().email) {
       setTentativa(tentativa + 1)
-      setErros(['Não é possível excluir o próprio usuário!'])
+      setErros(['Não é possível excluir o próprio usuário.'])
       return
     }
     setAExcluir(usuario)
@@ -38,7 +38,7 @@ export default function ListaDeUsuarios() {
   }
 
   return (
-    <PaginaAdmin titulo="Lista dos usuários">
+    <PaginaAdmin titulo="Usuários">
       <Alertas key={tentativa} tipo="erro" mensagens={erros} />
       <Tabela
         estado={estado}
@@ -47,10 +47,8 @@ export default function ListaDeUsuarios() {
         colunas={['Nome', 'Email', 'Senha', 'Administrador', 'Ações']}
         linha={u => ({
           chave: u._id,
-          testid: `usuario-${u._id}`,
           celulas: [u.nome, u.email, u.password, u.administrador],
           acoes: <>
-            <button type="button" className="secundario">Editar</button>
             <button type="button" className="perigo" onClick={() => pedirConfirmacao(u)}>Excluir</button>
           </>,
         })}

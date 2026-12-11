@@ -4,29 +4,28 @@ export type ValoresDeUsuario = { nome?: string, email?: string, password?: strin
 
 type Props = { onChange: (mudanca: Partial<ValoresDeUsuario>) => void }
 
-// Os mesmos campos no cadastro público e no do administrador, com os data-testid do antigo nos dois.
+// Os mesmos campos no cadastro público e no do administrador. Cada campo tem rótulo, e o name é o do campo na API.
 export default function CamposDeUsuario({ onChange }: Props) {
   return (
     <>
       <div className="campo">
         <label htmlFor="nome">Nome</label>
-        <input id="nome" data-testid="nome" name="nome" type="text" placeholder="Digite seu nome"
-          autoComplete="name" onChange={e => onChange({ nome: e.target.value })} />
+        <input id="nome" name="nome" type="text" placeholder="Fulano da Silva" autoComplete="name"
+          onChange={e => onChange({ nome: e.target.value })} />
       </div>
       <div className="campo">
         <label htmlFor="email">E-mail</label>
-        <input id="email" data-testid="email" name="email" type="email" placeholder="Digite seu email"
-          autoComplete="username" onChange={e => onChange({ email: e.target.value })} />
+        <input id="email" name="email" type="email" placeholder="fulano@qa.com" autoComplete="username"
+          onChange={e => onChange({ email: e.target.value })} />
       </div>
       <div className="campo">
         <label htmlFor="password">Senha</label>
-        <CampoDeSenha id="password" testid="password" autoComplete="new-password"
-          onChange={password => onChange({ password })} />
+        <CampoDeSenha id="password" autoComplete="new-password" onChange={password => onChange({ password })} />
       </div>
       <label className="caixa">
-        <input id="administrador" data-testid="checkbox" name="administrador" type="checkbox"
+        <input id="administrador" name="administrador" type="checkbox"
           onChange={e => onChange({ administrador: e.target.checked })} />
-        Cadastrar como administrador?
+        Administrador
       </label>
     </>
   )

@@ -6,7 +6,7 @@ import Alertas from '../../componentes/Alertas'
 import PaginaAdmin from '../../componentes/PaginaAdmin'
 import { lerSessao } from '../../sessao'
 
-// Os data-testid são os do antigo, inclusive cadastarProdutos com a grafia errada e quantity em inglês.
+// Cada campo tem rótulo, e o name é o do campo na API.
 export default function CadastroDeProduto() {
   const navegar = useNavigate()
   const [valores, setValores] = useState<NovoProduto>({})
@@ -21,7 +21,7 @@ export default function CadastroDeProduto() {
     setEnvio(envio + 1)
     try {
       await api.cadastrarProduto(lerSessao().token ?? '', valores)
-      navegar('/admin/listarprodutos')
+      navegar('/admin/produtos')
     } catch (erro) {
       setErros(mensagensDoErro(erro))
       setEnviando(false)
@@ -29,37 +29,35 @@ export default function CadastroDeProduto() {
   }
 
   return (
-    <PaginaAdmin titulo="Cadastro de Produtos">
+    <PaginaAdmin titulo="Novo produto">
       <div className="cartao cartao-form">
         <Alertas key={envio} tipo="erro" mensagens={erros} />
         <form onSubmit={cadastrar}>
           <div className="campo">
             <label htmlFor="nome">Nome</label>
-            <input id="nome" data-testid="nome" name="nome" type="text" placeholder="Digite o nome do produto"
+            <input id="nome" name="nome" type="text" placeholder="Mouse sem fio"
               onChange={e => mudar({ nome: e.target.value })} />
           </div>
           <div className="campo">
-            <label htmlFor="price">Preço</label>
-            <input id="price" data-testid="preco" name="price" type="number" placeholder="Digite o valor do produto"
+            <label htmlFor="preco">Preço</label>
+            <input id="preco" name="preco" type="number" placeholder="100"
               onChange={e => mudar({ preco: e.target.value })} />
           </div>
           <div className="campo">
-            <label htmlFor="description">Descrição</label>
-            <textarea id="description" data-testid="descricao" name="description" rows={3}
-              placeholder="Digite a descrição do produto" onChange={e => mudar({ descricao: e.target.value })} />
+            <label htmlFor="descricao">Descrição</label>
+            <textarea id="descricao" name="descricao" rows={3} placeholder="Mouse óptico sem fio, 1600 dpi" onChange={e => mudar({ descricao: e.target.value })} />
           </div>
           <div className="campo">
-            <label htmlFor="quantity">Quantidade</label>
-            <input id="quantity" data-testid="quantity" name="quantity" type="number"
-              placeholder="Digite aquantidade do produto" onChange={e => mudar({ quantidade: e.target.value })} />
+            <label htmlFor="quantidade">Quantidade</label>
+            <input id="quantidade" name="quantidade" type="number" placeholder="5" onChange={e => mudar({ quantidade: e.target.value })} />
           </div>
           <div className="campo">
             <label htmlFor="imagem">Imagem</label>
-            {/* Como no antigo, vai à API só o nome do arquivo escolhido, não o arquivo. */}
-            <input id="imagem" data-testid="imagem" name="imagem" type="file" accept="image/*"
-              onChange={e => mudar({ imagem: e.target.value })} />
+            {/* A API guarda só um texto: vai o nome do arquivo escolhido, não o arquivo. */}
+            <input id="imagem" name="imagem" type="file" accept="image/*"
+              onChange={e => mudar({ imagem: e.target.files?.[0]?.name })} />
           </div>
-          <button className="primario" data-testid="cadastarProdutos" type="submit" disabled={enviando}>Cadastrar</button>
+          <button className="primario" type="submit" disabled={enviando}>Cadastrar</button>
         </form>
       </div>
     </PaginaAdmin>

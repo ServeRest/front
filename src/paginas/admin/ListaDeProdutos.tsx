@@ -30,7 +30,7 @@ export default function ListaDeProdutos() {
   }
 
   return (
-    <PaginaAdmin titulo="Lista dos Produtos">
+    <PaginaAdmin titulo="Produtos">
       <Alertas key={tentativa} tipo="erro" mensagens={erros} />
       <Tabela
         estado={estado}
@@ -39,10 +39,8 @@ export default function ListaDeProdutos() {
         colunas={['Nome', 'Preço', 'Descrição', 'Quantidade', 'Imagem', 'Ações']}
         linha={p => ({
           chave: p._id,
-          testid: `produto-${p._id}`,
           celulas: [p.nome, String(p.preco), p.descricao, String(p.quantidade), p.imagem ?? ''],
           acoes: <>
-            <button type="button" className="secundario">Editar</button>
             <button type="button" className="perigo" onClick={() => pedirConfirmacao(p)}>Excluir</button>
           </>,
         })}

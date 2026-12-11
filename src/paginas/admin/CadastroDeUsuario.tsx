@@ -19,7 +19,7 @@ export default function CadastroDeUsuario() {
     setEnvio(envio + 1)
     try {
       await api.cadastrarUsuario(valores)
-      navegar('/admin/listarusuarios')
+      navegar('/admin/usuarios')
     } catch (erro) {
       setErros(mensagensDoErro(erro))
       setEnviando(false)
@@ -27,12 +27,12 @@ export default function CadastroDeUsuario() {
   }
 
   return (
-    <PaginaAdmin titulo="Cadastro de usuários">
+    <PaginaAdmin titulo="Novo usuário">
       <div className="cartao cartao-form">
         <Alertas key={envio} tipo="erro" mensagens={erros} />
         <form onSubmit={cadastrar}>
           <CamposDeUsuario onChange={mudanca => setValores({ ...valores, ...mudanca })} />
-          <button className="primario" data-testid="cadastrarUsuario" type="submit" disabled={enviando}>Cadastrar</button>
+          <button className="primario" type="submit" disabled={enviando}>Cadastrar</button>
         </form>
       </div>
     </PaginaAdmin>

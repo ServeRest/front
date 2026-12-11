@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { api } from '../api/cliente'
 import { mensagensDoErro } from '../api/mensagens'
@@ -7,44 +7,32 @@ import CamposDeUsuario, { type ValoresDeUsuario } from '../componentes/CamposDeU
 import TelaDeConta from '../componentes/TelaDeConta'
 import { salvarSessao } from '../sessao'
 
-// O antigo mostrava "Cadastro realizado com sucesso" por 3 s antes de entrar; as suítes conferem esse texto.
-const ESPERA_ANTES_DE_ENTRAR_MS = 3000
-
 const EXEMPLO = [
-  "cy.visit('/cadastrarusuarios')",
-  "cy.get('[data-testid=\"nome\"]').type('Beltrano')",
-  "cy.get('[data-testid=\"email\"]').type(`beltrano.${Date.now()}@qa.com`)",
-  "cy.get('[data-testid=\"password\"]').type('teste')",
-  "cy.get('[data-testid=\"cadastrar\"]').click()",
+  "await page.goto('/cadastro')",
+  "await page.getByLabel('Nome').fill('Beltrano')",
+  "await page.getByLabel('E-mail').fill(`beltrano.${Date.now()}@qa.com`)",
+  "await page.getByLabel('Senha').fill('teste')",
+  "await page.getByRole('button', { name: 'Criar conta' }).click()",
 ]
 
-export default function Cadastro({ esperaAntesDeEntrar = ESPERA_ANTES_DE_ENTRAR_MS }) {
+// Com sucesso, entra na hora: a tela seguinte já é a prova de que o cadastro e o login funcionaram.
+export default function Cadastro() {
   const navegar = useNavigate()
   const [valores, setValores] = useState<ValoresDeUsuario>({ administrador: false })
-  const { nome, email, password, administrador } = valores
+  const { email, password, administrador, nome } = valores
   const [erros, setErros] = useState<string[]>([])
-  const [sucesso, setSucesso] = useState<string>()
-  const [destino, setDestino] = useState<string>()
   const [envio, setEnvio] = useState(0)
   const [enviando, setEnviando] = useState(false)
-
-  useEffect(() => {
-    if (!destino) return
-    const espera = setTimeout(() => navegar(destino), esperaAntesDeEntrar)
-    return () => clearTimeout(espera)
-  }, [destino, esperaAntesDeEntrar, navegar])
 
   async function cadastrar(evento: FormEvent) {
     evento.preventDefault()
     setEnviando(true)
     setEnvio(envio + 1)
     try {
-      const mensagem = await api.cadastrarUsuario({ nome, email, password, administrador })
-      setErros([])
-      setSucesso(mensagem)
+      await api.cadastrarUsuario(valores)
       const token = await api.login(email, password)
       salvarSessao({ email: email!, token, nome: administrador ? nome : undefined })
-      setDestino(administrador ? '/admin/home' : '/home')
+      navegar(administrador ? '/admin' : '/loja')
     } catch (erro) {
       setErros(mensagensDoErro(erro))
       setEnviando(false)
@@ -52,14 +40,13 @@ export default function Cadastro({ esperaAntesDeEntrar = ESPERA_ANTES_DE_ENTRAR_
   }
 
   return (
-    <TelaDeConta titulo="Cadastro" subtitulo="Crie uma conta de teste. Use um e-mail só seu: a API é compartilhada." exemplo={EXEMPLO}>
-      {sucesso && <Alertas tipo="sucesso" mensagens={[sucesso]} />}
+    <TelaDeConta titulo="Criar conta" subtitulo="Crie uma conta de teste. Use um e-mail só seu: a API é compartilhada." exemplo={EXEMPLO}>
       <Alertas key={envio} tipo="erro" mensagens={erros} />
       <form onSubmit={cadastrar}>
         <CamposDeUsuario onChange={mudanca => setValores({ ...valores, ...mudanca })} />
-        <button className="primario" data-testid="cadastrar" type="submit" disabled={enviando}>Cadastrar</button>
+        <button className="primario" type="submit" disabled={enviando}>Criar conta</button>
       </form>
-      <p className="trocar">Já é cadastrado? <Link data-testid="entrar" to="/login">Entrar</Link></p>
+      <p className="trocar">Já tem conta? <Link to="/entrar">Entrar</Link></p>
     </TelaDeConta>
   )
 }

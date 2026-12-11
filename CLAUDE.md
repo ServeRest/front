@@ -13,8 +13,8 @@ Orientação para sessões do Claude neste repositório. Fatos lidos em 2026-12-
 
 ## Regras do front novo
 
-1. Contrato com as suítes em dois níveis. **Garantido**: `data-testid`, rotas, ids de campo e mensagens da API do
-   front antigo. **Melhor esforço**: classes e posição no DOM. Mudar um item garantido quebra a suíte de alguém.
+1. O novo não copia o antigo (decisão de 2026-12-11). Cada tela segue o objetivo do site: ser o melhor alvo para
+   estudar E2E e ligar a interface à API. Quem tem suíte do antigo continua com ele em front.serverest.dev.
 2. Interface em pt-BR no lançamento. Termos técnicos (path, query, header, token) ficam como no Swagger.
 3. Ferramentas de estudo só existem no DOM quando a pessoa as abre: fechadas, não podem mudar o que uma suíte vê.
 4. Toda chamada à API tem contrato Pact; mudou método, path, corpo ou header, o contrato muda no mesmo PR.
@@ -26,27 +26,24 @@ Orientação para sessões do Claude neste repositório. Fatos lidos em 2026-12-
 6. Toda tela ganha um teste com `violacoesDeAcessibilidade` (axe no jsdom, `src/teste/acessibilidade.ts`). O
    contraste de cor não é medido no jsdom e fica para o navegador.
 
-## Compatibilidade com o front antigo
+## Decisões de interface
 
-O antigo fica congelado em front.serverest.dev até pelo menos 2027-07-31, então as suítes atuais seguem rodando
-lá. No novo, migrar deve ser trocar o `baseUrl` e pouco mais: mudar o comportamento só quando ensina algo de
-teste, e listar cada mudança em "Diferenças para o front antigo" (página Comece aqui). Mudanças até agora:
-
-- Excluir, nas listas do admin, abre uma confirmação na página (`<dialog>`, `data-testid` `confirmacao`,
-  `confirmar` e `cancelar`). Não usar `window.confirm`: o Playwright recusa e o Cypress aceita sozinho.
-
-O resto continua igual ao antigo:
-
-- Mesmos caminhos de rota, mesmos `data-testid` e mesmos `placeholder`s (seletores comuns nessas suítes).
-- Mesmas chaves no `localStorage`: `serverest/userEmail`, `serverest/userToken` e `serverest/userNome`
-  (`src/sessao.ts`). Há suítes que entram por elas sem passar pelo login.
-- Mensagens da API na tela como no antigo: uma caixa por mensagem, só a primeira letra maiúscula
-  (`src/api/mensagens.ts`).
-- Formulários sem `required` e sem `noValidate`: campo em branco vai à API, e campo não tocado vai ausente do
-  JSON ("é obrigatório", não "não pode ficar em branco").
-- Ids novos só se somam aos antigos: cada linha das listas do admin tem `usuario-<_id>` ou `produto-<_id>`.
-- Rotas que exigem sessão só conferem se há token salvo, como o antigo; token vencido entra e a API recusa a
-  chamada, e a tela mostra a mensagem dela.
+- Seletor por papel e rótulo: todo campo tem `<label>`, todo botão tem texto. Não usar `data-testid`; ele só entra
+  num elemento sem papel nem rótulo, com o motivo num comentário. Os testes de componente usam `getByRole` e
+  `getByLabelText`, o mesmo que o site ensina.
+- Rotas pelos recursos da API: `/entrar`, `/cadastro`, `/loja`, `/admin`, `/admin/usuarios`,
+  `/admin/usuarios/novo`, `/admin/produtos`, `/admin/produtos/novo`. O `name` de cada campo é o nome do campo na API.
+- Mensagens da API na tela com o texto exato que ela devolve, uma caixa por mensagem: o teste de E2E e o de API
+  conferem a mesma frase.
+- Formulários sem `required`: campo em branco vai à API, e campo não tocado fica fora do JSON ("é obrigatório" e
+  "não pode ficar em branco" são casos diferentes).
+- Rotas com sessão só conferem se há token salvo. Token vencido entra e a API recusa a chamada; a tela mostra a
+  mensagem dela.
+- Sessão em `serverest/userEmail`, `serverest/userToken` e `serverest/userNome` (`src/sessao.ts`). Sair apaga só
+  essas chaves.
+- Excluir pede confirmação num `<dialog>` da página, nunca `window.confirm`: o Playwright recusa o nativo e o
+  Cypress o aceita sozinho.
+- Botão ou tela que ainda não funciona não aparece.
 - Interação Pact com corpo `{}` trava o verificador na API (o proxy não repassa o corpo); usar pelo menos um campo.
 
 ## Identidade visual

@@ -1,5 +1,5 @@
-// As mesmas chaves do front antigo: suítes existentes entram pelo localStorage (cy.window, addInitScript) em
-// vez de passar pela tela de login, e precisam continuar funcionando.
+// Chaves simples e legíveis: as receitas de "Preparar dados" mostram como entrar gravando-as direto, sem passar
+// pela tela (cy.window, addInitScript).
 export const CHAVE = {
   email: 'serverest/userEmail',
   token: 'serverest/userToken',
@@ -20,7 +20,6 @@ export function lerSessao() {
   }
 }
 
-// O antigo limpava o localStorage inteiro no logout; as suítes que conferem isso continuam valendo.
 export function encerrarSessao() {
-  localStorage.clear()
+  Object.values(CHAVE).forEach(chave => localStorage.removeItem(chave))
 }

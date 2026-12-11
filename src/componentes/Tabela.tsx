@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import Alertas from './Alertas'
 import type { EstadoDaLista } from './useLista'
 
-type Linha = { chave: string, testid: string, celulas: string[], acoes: ReactNode }
+type Linha = { chave: string, celulas: string[], acoes: ReactNode }
 
 type Props<T> = {
   estado: EstadoDaLista<T>
@@ -12,7 +12,7 @@ type Props<T> = {
   linha: (item: T) => Linha
 }
 
-// Lista do administrador com os três estados que a tela antiga não tinha: carregando, erro e vazia.
+// Lista do administrador com os três estados que uma suíte precisa esperar ou conferir: carregando, erro e vazia.
 export default function Tabela<T>({ estado, legenda, vazia, colunas, linha }: Props<T>) {
   if (estado.tipo === 'carregando') return <p role="status">Carregando...</p>
   if (estado.tipo === 'erro') return <Alertas tipo="erro" mensagens={estado.mensagens} />
@@ -26,9 +26,9 @@ export default function Tabela<T>({ estado, legenda, vazia, colunas, linha }: Pr
         </thead>
         <tbody>
           {estado.itens.map(item => {
-            const { chave, testid, celulas, acoes } = linha(item)
+            const { chave, celulas, acoes } = linha(item)
             return (
-              <tr key={chave} data-testid={testid}>
+              <tr key={chave}>
                 {celulas.map((c, i) => <td key={i}>{c}</td>)}
                 <td><div className="acoes">{acoes}</div></td>
               </tr>

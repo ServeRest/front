@@ -39,8 +39,8 @@ async function lerResposta<T>(resposta: Response): Promise<T> {
   return corpo as T
 }
 
-// Campo que a pessoa não tocou vai como undefined e some do JSON, como no front antigo: a API então responde
-// "é obrigatório" em vez de "não pode ficar em branco", e as suítes existentes conferem essa mensagem.
+// Campo que a pessoa não tocou vai como undefined e some do JSON: a API então responde "é obrigatório", e campo
+// apagado responde "não pode ficar em branco". As duas mensagens são casos de teste diferentes.
 export type NovoUsuario = {
   nome?: string
   email?: string
@@ -58,7 +58,7 @@ export type Produto = {
 }
 
 // Os campos chegam do formulário como texto. A API recusa preço e quantidade em texto, então viram número; campo
-// vazio segue vazio para a API apontar o que falta, como no front antigo.
+// vazio segue vazio para a API apontar o que falta.
 export type NovoProduto = {
   nome?: string
   preco?: string
@@ -81,7 +81,7 @@ export function criarClienteDaApi(baseUrl: string = API_PADRAO) {
       return authorization
     },
 
-    // Busca só o usuário do e-mail: o front antigo baixava a lista inteira para achar um usuário.
+    // Busca só o usuário do e-mail, sem baixar a lista inteira.
     async buscarUsuarioPorEmail(email: string): Promise<Usuario | null> {
       const resposta = await fetch(`${baseUrl}/usuarios?${new URLSearchParams({ email })}`)
       const { usuarios } = await lerResposta<{ quantidade: number, usuarios: Usuario[] }>(resposta)

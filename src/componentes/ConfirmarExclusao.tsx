@@ -17,13 +17,13 @@ export default function ConfirmarExclusao({ nome, onConfirmar, onCancelar }: Pro
   }, [])
 
   return (
-    <dialog ref={janela} className="confirmacao" data-testid="confirmacao" aria-labelledby="confirmacao-titulo"
+    <dialog ref={janela} className="confirmacao" aria-labelledby="confirmacao-titulo"
       onCancel={e => { e.preventDefault(); onCancelar() }}>
       <h2 id="confirmacao-titulo">Excluir {nome}?</h2>
       <p>Esta ação não pode ser desfeita.</p>
       <div className="acoes-confirmacao">
-        <button type="button" className="secundario" data-testid="cancelar" onClick={onCancelar} autoFocus>Cancelar</button>
-        <button type="button" className="perigo-cheio" data-testid="confirmar" onClick={onConfirmar}>Excluir</button>
+        <button type="button" className="secundario" onClick={onCancelar} autoFocus>Cancelar</button>
+        <button type="button" className="perigo-cheio" onClick={onConfirmar}>Excluir</button>
       </div>
     </dialog>
   )

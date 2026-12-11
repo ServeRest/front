@@ -22,44 +22,55 @@ function abrir(caminho: string) {
 beforeEach(() => { localStorage.clear(); entrarComoAdmin() })
 afterEach(() => vi.unstubAllGlobals())
 
+const linhaDe = (texto: string) => screen.findByRole('row', { name: new RegExp(texto) })
+const confirmacao = () => screen.queryByRole('dialog')
+
 describe('acesso', () => {
-  test('sem token salvo, a área do admin leva ao login', () => {
+  test('sem token salvo, a área do admin leva à tela de entrada', () => {
     localStorage.clear()
-    abrir('/admin/listarprodutos')
-    expect(screen.getByRole('heading', { name: 'Login' })).toBeTruthy()
+    abrir('/admin/produtos')
+    expect(screen.getByRole('heading', { name: 'Entrar' })).toBeTruthy()
   })
 
-  test('Logout limpa o localStorage e volta ao login', () => {
-    abrir('/admin/home')
-    fireEvent.click(screen.getByTestId('logout'))
-    expect(localStorage.length).toBe(0)
-    expect(screen.getByRole('heading', { name: 'Login' })).toBeTruthy()
+  test('Sair apaga só a sessão do ServeRest e volta à tela de entrada', () => {
+    localStorage.setItem('outra-coisa', 'fica')
+    abrir('/admin')
+    fireEvent.click(screen.getByRole('button', { name: 'Sair' }))
+    expect(localStorage.getItem('serverest/userToken')).toBeNull()
+    expect(localStorage.getItem('serverest/userEmail')).toBeNull()
+    expect(localStorage.getItem('serverest/userNome')).toBeNull()
+    expect(localStorage.getItem('outra-coisa')).toBe('fica')
+    expect(screen.getByRole('heading', { name: 'Entrar' })).toBeTruthy()
   })
 
-  test('o menu tem os data-testid e as rotas do antigo', () => {
-    abrir('/admin/home')
+  test('o menu leva a cada tela pelas rotas dos recursos da API', () => {
+    abrir('/admin')
     const menu = screen.getByRole('navigation', { name: 'Administração' })
-    const links = [...menu.querySelectorAll('a')].map(a => [a.dataset.testid, a.getAttribute('href')])
+    const links = within(menu).getAllByRole('link').map(a => [a.textContent, a.getAttribute('href')])
     expect(links).toEqual([
-      ['home', '/admin/home'],
-      ['cadastrar-usuarios', '/admin/cadastrarusuarios'],
-      ['listar-usuarios', '/admin/listarusuarios'],
-      ['cadastrar-produtos', '/admin/cadastrarprodutos'],
-      ['listar-produtos', '/admin/listarprodutos'],
-      ['link-relatorios', '/admin/relatorios'],
+      ['Início', '/admin'],
+      ['Usuários', '/admin/usuarios'],
+      ['Novo usuário', '/admin/usuarios/novo'],
+      ['Produtos', '/admin/produtos'],
+      ['Novo produto', '/admin/produtos/novo'],
     ])
   })
 })
 
-describe('home do admin', () => {
-  test('dá as boas-vindas pelo nome e leva a cada funcionalidade', () => {
-    abrir('/admin/home')
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Bem Vindo Fulano da Silva')
-    expect(screen.getByTestId('cadastrarUsuarios').getAttribute('href')).toBe('/admin/cadastrarusuarios')
-    expect(screen.getByTestId('listarUsuarios').getAttribute('href')).toBe('/admin/listarusuarios')
-    expect(screen.getByTestId('cadastrarProdutos').getAttribute('href')).toBe('/admin/cadastrarprodutos')
-    expect(screen.getByTestId('listarProdutos').getAttribute('href')).toBe('/admin/listarprodutos')
-    expect(screen.getByTestId('relatorios').getAttribute('href')).toBe('/admin/relatorios')
+describe('início do admin', () => {
+  test('cumprimenta pelo nome e leva a cada tela', () => {
+    abrir('/admin')
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Administração')
+    expect(screen.getByText(/Olá, Fulano da Silva\./)).toBeTruthy()
+    const destinos = [
+      ['Ver usuários', '/admin/usuarios'],
+      ['Cadastrar usuário', '/admin/usuarios/novo'],
+      ['Ver produtos', '/admin/produtos'],
+      ['Cadastrar produto', '/admin/produtos/novo'],
+    ]
+    for (const [nome, rota] of destinos) {
+      expect(screen.getByRole('link', { name: nome }).getAttribute('href')).toBe(rota)
+    }
   })
 })
 
@@ -69,17 +80,17 @@ describe('usuários', () => {
       'POST /usuarios': { status: 201, corpo: { message: 'Cadastro realizado com sucesso', _id: 'x' } },
       'GET /usuarios': { status: 200, corpo: { quantidade: 2, usuarios: [fulano, beltrano] } },
     })
-    abrir('/admin/cadastrarusuarios')
-    fireEvent.change(screen.getByTestId('nome'), { target: { value: 'Beltrano' } })
-    fireEvent.change(screen.getByTestId('email'), { target: { value: 'beltrano@qa.com.br' } })
-    fireEvent.change(screen.getByTestId('password'), { target: { value: 'teste' } })
-    fireEvent.click(screen.getByTestId('cadastrarUsuario'))
+    abrir('/admin/usuarios/novo')
+    fireEvent.change(screen.getByLabelText('Nome'), { target: { value: 'Beltrano' } })
+    fireEvent.change(screen.getByLabelText('E-mail'), { target: { value: 'beltrano@qa.com.br' } })
+    fireEvent.change(screen.getByLabelText('Senha'), { target: { value: 'teste' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Cadastrar' }))
 
-    expect(await screen.findByRole('heading', { name: 'Lista dos usuários' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'Usuários' })).toBeTruthy()
     expect(chamadas[0].corpo).toEqual({ nome: 'Beltrano', email: 'beltrano@qa.com.br', password: 'teste', administrador: 'false' })
   })
 
-  test('a lista mostra cada usuário com um id por linha, e Excluir apaga e recarrega', async () => {
+  test('a lista mostra cada usuário, e Excluir pede confirmação, apaga e recarrega', async () => {
     const chamadas = apiFalsa({
       'GET /usuarios': [
         { status: 200, corpo: { quantidade: 2, usuarios: [fulano, beltrano] } },
@@ -87,45 +98,44 @@ describe('usuários', () => {
       ],
       'DELETE /usuarios/beltranoDoTeste1': { status: 200, corpo: { message: 'Registro excluído com sucesso' } },
     })
-    abrir('/admin/listarusuarios')
-    const linha = await screen.findByTestId('usuario-beltranoDoTeste1')
-    expect(within(linha).getByText('beltrano@qa.com.br')).toBeTruthy()
+    abrir('/admin/usuarios')
+    const linha = await linhaDe('beltrano@qa.com.br')
+    expect(within(linha).queryByRole('button', { name: 'Editar' })).toBeNull()
 
     fireEvent.click(within(linha).getByRole('button', { name: 'Excluir' }))
-    const confirmacao = screen.getByTestId('confirmacao')
-    expect(within(confirmacao).getByRole('heading').textContent).toBe('Excluir Beltrano?')
-    fireEvent.click(within(confirmacao).getByTestId('confirmar'))
-    await vi.waitFor(() => expect(screen.queryByTestId('usuario-beltranoDoTeste1')).toBeNull())
-    expect(screen.queryByTestId('confirmacao')).toBeNull()
+    const janela = screen.getByRole('dialog', { name: 'Excluir Beltrano?' })
+    fireEvent.click(within(janela).getByRole('button', { name: 'Excluir' }))
+    await vi.waitFor(() => expect(screen.queryByRole('row', { name: /beltrano@qa.com.br/ })).toBeNull())
+    expect(confirmacao()).toBeNull()
     expect(chamadas.map(c => c.rota)).toEqual(['GET /usuarios', 'DELETE /usuarios/beltranoDoTeste1', 'GET /usuarios'])
   })
 
   test('Cancelar fecha a confirmação sem chamar a API', async () => {
     const chamadas = apiFalsa({ 'GET /usuarios': { status: 200, corpo: { quantidade: 2, usuarios: [fulano, beltrano] } } })
-    abrir('/admin/listarusuarios')
-    const linha = await screen.findByTestId('usuario-beltranoDoTeste1')
+    abrir('/admin/usuarios')
+    const linha = await linhaDe('beltrano@qa.com.br')
     fireEvent.click(within(linha).getByRole('button', { name: 'Excluir' }))
-    fireEvent.click(screen.getByTestId('cancelar'))
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
 
-    expect(screen.queryByTestId('confirmacao')).toBeNull()
-    expect(screen.getByTestId('usuario-beltranoDoTeste1')).toBeTruthy()
+    expect(confirmacao()).toBeNull()
+    expect(screen.getByRole('row', { name: /beltrano@qa.com.br/ })).toBeTruthy()
     expect(chamadas.map(c => c.rota)).toEqual(['GET /usuarios'])
   })
 
-  test('não deixa excluir o próprio usuário, como o antigo', async () => {
+  test('não deixa excluir o próprio usuário', async () => {
     const chamadas = apiFalsa({ 'GET /usuarios': { status: 200, corpo: { quantidade: 1, usuarios: [fulano] } } })
-    abrir('/admin/listarusuarios')
-    const linha = await screen.findByTestId('usuario-adminDaSemente01')
+    abrir('/admin/usuarios')
+    const linha = await linhaDe('fulano@qa.com')
     fireEvent.click(within(linha).getByRole('button', { name: 'Excluir' }))
 
-    expect(screen.getByText('Não é possível excluir o próprio usuário!')).toBeTruthy()
-    expect(screen.queryByTestId('confirmacao')).toBeNull()
+    expect(screen.getByText('Não é possível excluir o próprio usuário.')).toBeTruthy()
+    expect(confirmacao()).toBeNull()
     expect(chamadas.map(c => c.rota)).toEqual(['GET /usuarios'])
   })
 
   test('sem resposta da API, a lista diz isso em vez de ficar vazia', async () => {
     apiFalsa({ 'GET /usuarios': new TypeError('Failed to fetch') })
-    abrir('/admin/listarusuarios')
+    abrir('/admin/usuarios')
     expect(await screen.findByText('Não foi possível falar com a API. Tente de novo.')).toBeTruthy()
   })
 })
@@ -136,27 +146,38 @@ describe('produtos', () => {
       'POST /produtos': { status: 201, corpo: { message: 'Cadastro realizado com sucesso', _id: 'x' } },
       'GET /produtos': { status: 200, corpo: { quantidade: 1, produtos: [mouse] } },
     })
-    abrir('/admin/cadastrarprodutos')
-    fireEvent.change(screen.getByTestId('nome'), { target: { value: 'Mouse' } })
-    fireEvent.change(screen.getByTestId('preco'), { target: { value: '100' } })
-    fireEvent.change(screen.getByTestId('descricao'), { target: { value: 'Sem fio' } })
-    fireEvent.change(screen.getByTestId('quantity'), { target: { value: '5' } })
-    fireEvent.click(screen.getByTestId('cadastarProdutos'))
+    abrir('/admin/produtos/novo')
+    fireEvent.change(screen.getByLabelText('Nome'), { target: { value: 'Mouse' } })
+    fireEvent.change(screen.getByLabelText('Preço'), { target: { value: '100' } })
+    fireEvent.change(screen.getByLabelText('Descrição'), { target: { value: 'Sem fio' } })
+    fireEvent.change(screen.getByLabelText('Quantidade'), { target: { value: '5' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Cadastrar' }))
 
-    expect(await screen.findByRole('heading', { name: 'Lista dos Produtos' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'Produtos' })).toBeTruthy()
     expect(chamadas[0].corpo).toEqual({ nome: 'Mouse', preco: 100, descricao: 'Sem fio', quantidade: 5 })
     expect(chamadas[0].headers.Authorization).toBe('Bearer abc')
   })
 
-  test('campos em branco mostram uma mensagem da API por campo', async () => {
+  test('a imagem vai como o nome do arquivo escolhido', async () => {
+    const chamadas = apiFalsa({ 'POST /produtos': { status: 400, corpo: { nome: 'nome é obrigatório' } } })
+    abrir('/admin/produtos/novo')
+    const arquivo = new File(['x'], 'mouse.png', { type: 'image/png' })
+    fireEvent.change(screen.getByLabelText('Imagem'), { target: { files: [arquivo] } })
+    fireEvent.click(screen.getByRole('button', { name: 'Cadastrar' }))
+
+    await screen.findByText('nome é obrigatório')
+    expect(chamadas[0].corpo).toEqual({ imagem: 'mouse.png' })
+  })
+
+  test('campos em branco mostram cada mensagem da API como ela mandou', async () => {
     apiFalsa({
       'POST /produtos': { status: 400, corpo: { nome: 'nome é obrigatório', preco: 'preco é obrigatório' } },
     })
-    abrir('/admin/cadastrarprodutos')
-    fireEvent.click(screen.getByTestId('cadastarProdutos'))
+    abrir('/admin/produtos/novo')
+    fireEvent.click(screen.getByRole('button', { name: 'Cadastrar' }))
 
-    expect(await screen.findByText('Nome é obrigatório')).toBeTruthy()
-    expect(screen.getByText('Preco é obrigatório')).toBeTruthy()
+    expect(await screen.findByText('nome é obrigatório')).toBeTruthy()
+    expect(screen.getByText('preco é obrigatório')).toBeTruthy()
   })
 
   test('Excluir com o token vencido mostra a mensagem da API e mantém a linha', async () => {
@@ -167,47 +188,47 @@ describe('produtos', () => {
         corpo: { message: 'Token de acesso ausente, inválido, expirado ou usuário do token não existe mais' },
       },
     })
-    abrir('/admin/listarprodutos')
-    const linha = await screen.findByTestId('produto-mouseDoFront0001')
+    abrir('/admin/produtos')
+    const linha = await linhaDe('Sem fio')
     fireEvent.click(within(linha).getByRole('button', { name: 'Excluir' }))
-    fireEvent.click(screen.getByTestId('confirmar'))
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Excluir' }))
 
     expect(await screen.findByText(/Token de acesso ausente/)).toBeTruthy()
-    expect(screen.getByTestId('produto-mouseDoFront0001')).toBeTruthy()
+    expect(screen.getByRole('row', { name: /Sem fio/ })).toBeTruthy()
   })
 
   test('lista vazia diz que não há produtos', async () => {
     apiFalsa({ 'GET /produtos': { status: 200, corpo: { quantidade: 0, produtos: [] } } })
-    abrir('/admin/listarprodutos')
+    abrir('/admin/produtos')
     expect(await screen.findByText('Nenhum produto cadastrado.')).toBeTruthy()
   })
 })
 
 describe('acessibilidade', () => {
   test.each([
-    '/admin/home', '/admin/cadastrarusuarios', '/admin/cadastrarprodutos', '/admin/relatorios',
+    '/admin', '/admin/usuarios/novo', '/admin/produtos/novo',
   ])('%s não tem violação detectável pelo axe', async (caminho) => {
     const { container } = abrir(caminho)
     expect(await violacoesDeAcessibilidade(container)).toEqual([])
   })
 
   test.each([
-    ['/admin/listarusuarios', 'usuario-adminDaSemente01'],
-    ['/admin/listarprodutos', 'produto-mouseDoFront0001'],
-  ])('%s com dados não tem violação detectável pelo axe', async (caminho, linha) => {
+    ['/admin/usuarios', 'fulano@qa.com'],
+    ['/admin/produtos', 'Sem fio'],
+  ])('%s com dados não tem violação detectável pelo axe', async (caminho, texto) => {
     apiFalsa({
       'GET /usuarios': { status: 200, corpo: { quantidade: 1, usuarios: [fulano] } },
       'GET /produtos': { status: 200, corpo: { quantidade: 1, produtos: [mouse] } },
     })
     const { container } = abrir(caminho)
-    await screen.findByTestId(linha)
+    await linhaDe(texto)
     expect(await violacoesDeAcessibilidade(container)).toEqual([])
   })
 
   test('a confirmação aberta não tem violação detectável pelo axe', async () => {
     apiFalsa({ 'GET /produtos': { status: 200, corpo: { quantidade: 1, produtos: [mouse] } } })
-    const { container } = abrir('/admin/listarprodutos')
-    const linha = await screen.findByTestId('produto-mouseDoFront0001')
+    const { container } = abrir('/admin/produtos')
+    const linha = await linhaDe('Sem fio')
     fireEvent.click(within(linha).getByRole('button', { name: 'Excluir' }))
     expect(await violacoesDeAcessibilidade(container)).toEqual([])
   })

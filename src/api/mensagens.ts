@@ -1,12 +1,7 @@
 import { ErroDaApi } from './cliente'
 
-// Como no front antigo: só a primeira letra maiúscula ("email é obrigatório" vira "Email é obrigatório").
-// As suítes existentes conferem o texto assim.
-function capitalizar(texto: string) {
-  return texto.charAt(0).toUpperCase() + texto.slice(1).toLowerCase()
-}
-
+// O texto exato da API: o teste de E2E e o teste de API conferem a mesma mensagem.
 export function mensagensDoErro(erro: unknown): string[] {
-  if (erro instanceof ErroDaApi) return erro.mensagens.map(capitalizar)
+  if (erro instanceof ErroDaApi) return erro.mensagens
   return ['Não foi possível falar com a API. Tente de novo.']
 }
