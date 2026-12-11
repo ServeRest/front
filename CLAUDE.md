@@ -23,6 +23,8 @@ Orientação para sessões do Claude neste repositório. Fatos lidos em 2026-12-
    `test/contract/util/front.js` do ServeRest. O CI publica o contrato com o marcador do ramo; sem deploy,
    não há `can-i-deploy` (decisão de 2026-12-10).
 5. Preferir o nível de teste mais baixo que cobre o risco: componente com Testing Library antes de E2E.
+6. Toda tela ganha um teste com `violacoesDeAcessibilidade` (axe no jsdom, `src/teste/acessibilidade.ts`). O
+   contraste de cor não é medido no jsdom e fica para o navegador.
 
 ## Git
 
