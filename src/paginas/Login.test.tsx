@@ -39,6 +39,7 @@ test('o administrador entra, a sessão fica no localStorage e ele vai para /admi
   expect(localStorage.getItem('serverest/userEmail')).toBe('fulano@qa.com')
   expect(localStorage.getItem('serverest/userToken')).toBe('Bearer abc')
   expect(localStorage.getItem('serverest/userNome')).toBe('Fulano da Silva')
+  expect(localStorage.getItem('serverest/userId')).toBe('a')
   expect(chamadas.map(c => c.rota)).toEqual(['POST /login', 'GET /usuarios'])
 })
 

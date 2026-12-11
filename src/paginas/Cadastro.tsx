@@ -29,9 +29,9 @@ export default function Cadastro() {
     setEnviando(true)
     setEnvio(envio + 1)
     try {
-      await api.cadastrarUsuario(valores)
+      const id = await api.cadastrarUsuario(valores)
       const token = await api.login(email, password)
-      salvarSessao({ email: email!, token, nome: administrador ? nome : undefined })
+      salvarSessao({ email: email!, token, id, nome: administrador ? nome : undefined })
       navegar(administrador ? '/admin' : '/loja')
     } catch (erro) {
       setErros(mensagensDoErro(erro))

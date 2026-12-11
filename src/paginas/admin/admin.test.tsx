@@ -34,11 +34,13 @@ describe('acesso', () => {
 
   test('Sair apaga só a sessão do ServeRest e volta à tela de entrada', () => {
     localStorage.setItem('outra-coisa', 'fica')
+    localStorage.setItem('serverest/listaDeCompras', '[]')
     abrir('/admin')
     fireEvent.click(screen.getByRole('button', { name: 'Sair' }))
     expect(localStorage.getItem('serverest/userToken')).toBeNull()
     expect(localStorage.getItem('serverest/userEmail')).toBeNull()
     expect(localStorage.getItem('serverest/userNome')).toBeNull()
+    expect(localStorage.getItem('serverest/listaDeCompras')).toBeNull()
     expect(localStorage.getItem('outra-coisa')).toBe('fica')
     expect(screen.getByRole('heading', { name: 'Entrar' })).toBeTruthy()
   })

@@ -158,6 +158,26 @@ main:focus { outline: none; }
 .perigo-cheio:hover { background: #8c1d17; }
 
 /* Por último: precisa vencer as regras de cima. */
+/* Loja */
+.busca { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-s); margin-bottom: var(--space-l); }
+.busca label { font-weight: 600; }
+.busca input { flex: 1; min-width: 12rem; max-width: 24rem; padding: 8px 12px; border: 1px solid var(--control); border-radius: 6px; background: var(--input-bg); }
+.busca .secundario, .acoes-lista button { width: auto; margin: 0; padding: 9px 18px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+.vitrine .primario:disabled, .detalhe .primario:disabled { cursor: not-allowed; }
+.aviso { min-height: 1.5em; margin: 0 0 var(--space-s); color: var(--ok); font-weight: 600; }
+.vitrine { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: var(--space-l); margin: 0; padding: 0; list-style: none; }
+.vitrine li { display: flex; }
+.vitrine article { flex: 1; }
+.cartao-acao .preco, .detalhe .preco { flex: none; margin: 0 0 var(--space-s); color: var(--ink); font-size: 1.25rem; font-weight: 600; }
+.detalhe { max-width: 32rem; margin-bottom: var(--space-l); }
+.detalhe p { margin: 0 0 var(--space-m); }
+.quantidade { width: 5rem; padding: 6px 8px; border: 1px solid var(--control); border-radius: 6px; background: var(--input-bg); }
+.total { margin: var(--space-l) 0; font-size: 1.25rem; font-weight: 600; text-align: right; }
+.totais { display: grid; grid-template-columns: max-content max-content; justify-content: end; gap: 4px var(--space-l); margin: var(--space-l) 0; font-size: 1.0625rem; }
+.totais dt { color: var(--graphite); }
+.totais dd { margin: 0; font-weight: 600; text-align: right; }
+.acoes-lista { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-s); }
+
 @media (max-width: 860px) {
   .tela-conta { grid-template-columns: minmax(0, 1fr); }
   .lado-form { order: -1; }

@@ -39,6 +39,7 @@ test('cadastra como administrador, entra e vai para /admin', async () => {
   expect(chamadas[0].corpo).toEqual({ nome: 'Beltrano', email: 'beltrano@qa.com.br', password: 'teste', administrador: 'true' })
   expect(localStorage.getItem('serverest/userToken')).toBe('Bearer abc')
   expect(localStorage.getItem('serverest/userNome')).toBe('Beltrano')
+  expect(localStorage.getItem('serverest/userId')).toBe('x')
 })
 
 test('sem marcar administrador, vai para /loja', async () => {

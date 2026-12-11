@@ -67,6 +67,16 @@ export type NovoProduto = {
   imagem?: string
 }
 
+export type ItemDoCarrinho = { idProduto: string, quantidade: number, precoUnitario: number }
+
+export type Carrinho = {
+  _id: string
+  idUsuario: string
+  produtos: ItemDoCarrinho[]
+  precoTotal: number
+  quantidadeTotal: number
+}
+
 const paraNumero = (valor?: string) => (valor === undefined || valor === '' ? valor : Number(valor))
 
 export function criarClienteDaApi(baseUrl: string = API_PADRAO) {
@@ -88,14 +98,15 @@ export function criarClienteDaApi(baseUrl: string = API_PADRAO) {
       return usuarios[0] ?? null
     },
 
+    // Devolve o _id: a sessão guarda o id para achar o carrinho da pessoa depois.
     async cadastrarUsuario({ administrador, ...dados }: NovoUsuario): Promise<string> {
       const resposta = await fetch(`${baseUrl}/usuarios`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...dados, administrador: String(administrador) }),
       })
-      const { message } = await lerResposta<{ message: string, _id: string }>(resposta)
-      return message
+      const { _id } = await lerResposta<{ message: string, _id: string }>(resposta)
+      return _id
     },
 
     async listarUsuarios(): Promise<Usuario[]> {
@@ -109,9 +120,15 @@ export function criarClienteDaApi(baseUrl: string = API_PADRAO) {
       return message
     },
 
-    async listarProdutos(): Promise<Produto[]> {
-      const { produtos } = await lerResposta<{ quantidade: number, produtos: Produto[] }>(await fetch(`${baseUrl}/produtos`))
+    // Com nome, a API filtra por parte do nome, sem diferenciar maiúsculas.
+    async listarProdutos(nome?: string): Promise<Produto[]> {
+      const busca = nome ? `?${new URLSearchParams({ nome })}` : ''
+      const { produtos } = await lerResposta<{ quantidade: number, produtos: Produto[] }>(await fetch(`${baseUrl}/produtos${busca}`))
       return produtos
+    },
+
+    async buscarProduto(id: string): Promise<Produto> {
+      return lerResposta<Produto>(await fetch(`${baseUrl}/produtos/${encodeURIComponent(id)}`))
     },
 
     async cadastrarProduto(token: string, { preco, quantidade, imagem, ...dados }: NovoProduto): Promise<string> {
@@ -126,6 +143,35 @@ export function criarClienteDaApi(baseUrl: string = API_PADRAO) {
         }),
       })
       const { message } = await lerResposta<{ message: string, _id: string }>(resposta)
+      return message
+    },
+
+    async criarCarrinho(token: string, produtos: { idProduto: string, quantidade: number }[]): Promise<string> {
+      const resposta = await fetch(`${baseUrl}/carrinhos`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: token },
+        body: JSON.stringify({ produtos }),
+      })
+      const { message } = await lerResposta<{ message: string, _id: string }>(resposta)
+      return message
+    },
+
+    // A API permite um carrinho por usuário; a lista vem vazia quando ele não tem.
+    async buscarCarrinhoDoUsuario(idUsuario: string): Promise<Carrinho | null> {
+      const resposta = await fetch(`${baseUrl}/carrinhos?${new URLSearchParams({ idUsuario })}`)
+      const { carrinhos } = await lerResposta<{ quantidade: number, carrinhos: Carrinho[] }>(resposta)
+      return carrinhos[0] ?? null
+    },
+
+    async concluirCompra(token: string): Promise<string> {
+      const resposta = await fetch(`${baseUrl}/carrinhos/concluir-compra`, { method: 'DELETE', headers: { Authorization: token } })
+      const { message } = await lerResposta<{ message: string }>(resposta)
+      return message
+    },
+
+    async cancelarCompra(token: string): Promise<string> {
+      const resposta = await fetch(`${baseUrl}/carrinhos/cancelar-compra`, { method: 'DELETE', headers: { Authorization: token } })
+      const { message } = await lerResposta<{ message: string }>(resposta)
       return message
     },
 

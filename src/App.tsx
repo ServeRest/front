@@ -8,7 +8,10 @@ import HomeAdmin from './paginas/admin/HomeAdmin'
 import ListaDeProdutos from './paginas/admin/ListaDeProdutos'
 import ListaDeUsuarios from './paginas/admin/ListaDeUsuarios'
 import Cadastro from './paginas/Cadastro'
-import EmConstrucao from './paginas/EmConstrucao'
+import Carrinho from './paginas/loja/Carrinho'
+import DetalheDoProduto from './paginas/loja/DetalheDoProduto'
+import ListaDeCompras from './paginas/loja/ListaDeCompras'
+import Loja from './paginas/loja/Loja'
 import Login from './paginas/Login'
 import NaoEncontrada from './paginas/NaoEncontrada'
 
@@ -23,7 +26,10 @@ export default function App() {
           <Route path="/" element={<Navigate to="/entrar" replace />} />
           <Route path="/entrar" element={<Login />} />
           <Route path="/cadastro" element={<Cadastro />} />
-          <Route path="/loja" element={<ExigeSessao><EmConstrucao titulo="Loja" /></ExigeSessao>} />
+          <Route path="/loja" element={<ExigeSessao><Loja /></ExigeSessao>} />
+          <Route path="/produtos/:id" element={<ExigeSessao><DetalheDoProduto /></ExigeSessao>} />
+          <Route path="/lista" element={<ExigeSessao><ListaDeCompras /></ExigeSessao>} />
+          <Route path="/carrinho" element={<ExigeSessao><Carrinho /></ExigeSessao>} />
           <Route path="/admin" element={<ExigeSessao><HomeAdmin /></ExigeSessao>} />
           <Route path="/admin/usuarios" element={<ExigeSessao><ListaDeUsuarios /></ExigeSessao>} />
           <Route path="/admin/usuarios/novo" element={<ExigeSessao><CadastroDeUsuario /></ExigeSessao>} />

@@ -30,7 +30,7 @@ export default function Login() {
       const token = await api.login(email, password)
       const usuario = await api.buscarUsuarioPorEmail(email!)
       const admin = usuario?.administrador === 'true'
-      salvarSessao({ email: email!, token, nome: admin ? usuario.nome : undefined })
+      salvarSessao({ email: email!, token, id: usuario?._id, nome: admin ? usuario.nome : undefined })
       navegar(admin ? '/admin' : '/loja')
     } catch (erro) {
       setErros(mensagensDoErro(erro))

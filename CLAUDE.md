@@ -39,8 +39,13 @@ Orientação para sessões do Claude neste repositório. Fatos lidos em 2026-12-
   "não pode ficar em branco" são casos diferentes).
 - Rotas com sessão só conferem se há token salvo. Token vencido entra e a API recusa a chamada; a tela mostra a
   mensagem dela.
-- Sessão em `serverest/userEmail`, `serverest/userToken` e `serverest/userNome` (`src/sessao.ts`). Sair apaga só
-  essas chaves.
+- Sessão em `serverest/userEmail`, `serverest/userToken`, `serverest/userNome` e `serverest/userId`
+  (`src/sessao.ts`). Sair apaga só as chaves do ServeRest, inclusive a lista de compras. Sem o id (sessão gravada à
+  mão), o carrinho acha o usuário pelo e-mail.
+- Loja: a lista de compras fica só no navegador (`serverest/listaDeCompras`, `src/listaDeCompras.ts`), porque a API
+  só cria o carrinho inteiro de uma vez. "Criar carrinho" manda a lista num `POST /carrinhos`; a tela do carrinho
+  lê da API (`GET /carrinhos?idUsuario=`) e mostra os totais que ela calculou. A quantidade não é limitada ao
+  estoque na tela: a API recusa e a mensagem dela aparece. A busca vai na URL e na API como `?nome=`.
 - Excluir pede confirmação num `<dialog>` da página, nunca `window.confirm`: o Playwright recusa o nativo e o
   Cypress o aceita sozinho.
 - Botão ou tela que ainda não funciona não aparece.

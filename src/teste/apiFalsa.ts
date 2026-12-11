@@ -5,11 +5,12 @@ type Resposta = { status: number, corpo: unknown } | Error
 // Troca o fetch global por respostas fixas por "MÉTODO /caminho" e guarda as chamadas para conferir corpo e
 // headers. Uma lista de respostas é usada em ordem, e a última se repete (lista antes e depois de excluir).
 export function apiFalsa(respostas: Record<string, Resposta | Resposta[]>) {
-  const chamadas: { rota: string, corpo: unknown, headers: Record<string, string> }[] = []
+  const chamadas: { rota: string, url: string, corpo: unknown, headers: Record<string, string> }[] = []
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
     const rota = `${init?.method ?? 'GET'} ${new URL(url).pathname}`
     chamadas.push({
       rota,
+      url,
       corpo: init?.body ? JSON.parse(String(init.body)) : undefined,
       headers: (init?.headers ?? {}) as Record<string, string>,
     })
