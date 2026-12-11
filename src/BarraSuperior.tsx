@@ -1,3 +1,5 @@
+import { API_URL } from './api/cliente'
+
 // Barra do topo na família visual do serverest.dev: preta, com a faixa roxa embaixo. Reimplementada aqui de
 // propósito, sem código compartilhado com a barra do lab (que depende das chaves de localStorage dele).
 export default function BarraSuperior() {
@@ -10,8 +12,8 @@ export default function BarraSuperior() {
           <span className="produto">Pratique E2E</span>
         </a>
         <nav className="outros-sites" aria-label="Outros sites do ServeRest">
-          <a href="https://serverest.dev">Lab da API</a>
-          <a href="https://serverest.dev/status">Status</a>
+          <a href={API_URL}>Lab da API</a>
+          <a href={`${API_URL}/status`}>Status</a>
         </nav>
       </div>
       <div className="faixa" />

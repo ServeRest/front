@@ -79,4 +79,8 @@ export function criarClienteDaApi(baseUrl: string = API_PADRAO) {
   }
 }
 
-export const api = criarClienteDaApi(import.meta.env.VITE_API_URL ?? API_PADRAO)
+// Endereço da API em uso: o serverest.dev, ou outro (uma API local, por exemplo) passado em VITE_API_URL.
+// A barra usa o mesmo endereço nos links do Lab e do Status, para não misturar a API local com a pública.
+export const API_URL: string = import.meta.env.VITE_API_URL ?? API_PADRAO
+
+export const api = criarClienteDaApi(API_URL)
