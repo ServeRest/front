@@ -148,6 +148,15 @@ main:focus { outline: none; }
 .perigo:hover { background: var(--fail-tint); }
 .vazia { padding: 24px; border: 1px dashed var(--border); border-radius: 10px; text-align: center; color: var(--graphite); }
 
+.confirmacao { width: min(26rem, calc(100vw - 40px)); padding: 24px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+.confirmacao::backdrop { background: rgba(0, 0, 0, 0.45); }
+.confirmacao h2 { margin: 0 0 var(--space-s); font-size: 1.25rem; }
+.confirmacao p { margin: 0 0 var(--space-xl); color: var(--graphite); }
+.acoes-confirmacao { display: flex; justify-content: flex-end; gap: var(--space-s); }
+.acoes-confirmacao button { padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+.perigo-cheio { border: 0; background: #b3261e; color: #ffffff; }
+.perigo-cheio:hover { background: #8c1d17; }
+
 /* Por último: precisa vencer as regras de cima. */
 @media (max-width: 860px) {
   .tela-conta { grid-template-columns: minmax(0, 1fr); }

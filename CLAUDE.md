@@ -28,7 +28,14 @@ Orientação para sessões do Claude neste repositório. Fatos lidos em 2026-12-
 
 ## Compatibilidade com o front antigo
 
-As suítes que as pessoas já escreveram para o front antigo (ramo `legado`) precisam passar no novo sem mudança.
+O antigo fica congelado em front.serverest.dev até pelo menos 2027-07-31, então as suítes atuais seguem rodando
+lá. No novo, migrar deve ser trocar o `baseUrl` e pouco mais: mudar o comportamento só quando ensina algo de
+teste, e listar cada mudança em "Diferenças para o front antigo" (página Comece aqui). Mudanças até agora:
+
+- Excluir, nas listas do admin, abre uma confirmação na página (`<dialog>`, `data-testid` `confirmacao`,
+  `confirmar` e `cancelar`). Não usar `window.confirm`: o Playwright recusa e o Cypress aceita sozinho.
+
+O resto continua igual ao antigo:
 
 - Mesmos caminhos de rota, mesmos `data-testid` e mesmos `placeholder`s (seletores comuns nessas suítes).
 - Mesmas chaves no `localStorage`: `serverest/userEmail`, `serverest/userToken` e `serverest/userNome`

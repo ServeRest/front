@@ -92,8 +92,24 @@ describe('usuários', () => {
     expect(within(linha).getByText('beltrano@qa.com.br')).toBeTruthy()
 
     fireEvent.click(within(linha).getByRole('button', { name: 'Excluir' }))
+    const confirmacao = screen.getByTestId('confirmacao')
+    expect(within(confirmacao).getByRole('heading').textContent).toBe('Excluir Beltrano?')
+    fireEvent.click(within(confirmacao).getByTestId('confirmar'))
     await vi.waitFor(() => expect(screen.queryByTestId('usuario-beltranoDoTeste1')).toBeNull())
+    expect(screen.queryByTestId('confirmacao')).toBeNull()
     expect(chamadas.map(c => c.rota)).toEqual(['GET /usuarios', 'DELETE /usuarios/beltranoDoTeste1', 'GET /usuarios'])
+  })
+
+  test('Cancelar fecha a confirmação sem chamar a API', async () => {
+    const chamadas = apiFalsa({ 'GET /usuarios': { status: 200, corpo: { quantidade: 2, usuarios: [fulano, beltrano] } } })
+    abrir('/admin/listarusuarios')
+    const linha = await screen.findByTestId('usuario-beltranoDoTeste1')
+    fireEvent.click(within(linha).getByRole('button', { name: 'Excluir' }))
+    fireEvent.click(screen.getByTestId('cancelar'))
+
+    expect(screen.queryByTestId('confirmacao')).toBeNull()
+    expect(screen.getByTestId('usuario-beltranoDoTeste1')).toBeTruthy()
+    expect(chamadas.map(c => c.rota)).toEqual(['GET /usuarios'])
   })
 
   test('não deixa excluir o próprio usuário, como o antigo', async () => {
@@ -103,6 +119,7 @@ describe('usuários', () => {
     fireEvent.click(within(linha).getByRole('button', { name: 'Excluir' }))
 
     expect(screen.getByText('Não é possível excluir o próprio usuário!')).toBeTruthy()
+    expect(screen.queryByTestId('confirmacao')).toBeNull()
     expect(chamadas.map(c => c.rota)).toEqual(['GET /usuarios'])
   })
 
@@ -153,6 +170,7 @@ describe('produtos', () => {
     abrir('/admin/listarprodutos')
     const linha = await screen.findByTestId('produto-mouseDoFront0001')
     fireEvent.click(within(linha).getByRole('button', { name: 'Excluir' }))
+    fireEvent.click(screen.getByTestId('confirmar'))
 
     expect(await screen.findByText(/Token de acesso ausente/)).toBeTruthy()
     expect(screen.getByTestId('produto-mouseDoFront0001')).toBeTruthy()
@@ -183,6 +201,14 @@ describe('acessibilidade', () => {
     })
     const { container } = abrir(caminho)
     await screen.findByTestId(linha)
+    expect(await violacoesDeAcessibilidade(container)).toEqual([])
+  })
+
+  test('a confirmação aberta não tem violação detectável pelo axe', async () => {
+    apiFalsa({ 'GET /produtos': { status: 200, corpo: { quantidade: 1, produtos: [mouse] } } })
+    const { container } = abrir('/admin/listarprodutos')
+    const linha = await screen.findByTestId('produto-mouseDoFront0001')
+    fireEvent.click(within(linha).getByRole('button', { name: 'Excluir' }))
     expect(await violacoesDeAcessibilidade(container)).toEqual([])
   })
 })

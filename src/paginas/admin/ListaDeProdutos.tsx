@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { api, type Produto } from '../../api/cliente'
 import { mensagensDoErro } from '../../api/mensagens'
 import Alertas from '../../componentes/Alertas'
+import ConfirmarExclusao from '../../componentes/ConfirmarExclusao'
 import PaginaAdmin from '../../componentes/PaginaAdmin'
 import Tabela from '../../componentes/Tabela'
 import { useLista } from '../../componentes/useLista'
@@ -13,6 +14,9 @@ export default function ListaDeProdutos() {
   const { estado, recarregar } = useLista<Produto>(buscar)
   const [erros, setErros] = useState<string[]>([])
   const [tentativa, setTentativa] = useState(0)
+  const [aExcluir, setAExcluir] = useState<Produto | null>(null)
+
+  const pedirConfirmacao = (produto: Produto) => setAExcluir(produto)
 
   async function excluir(produto: Produto) {
     setTentativa(tentativa + 1)
@@ -39,10 +43,14 @@ export default function ListaDeProdutos() {
           celulas: [p.nome, String(p.preco), p.descricao, String(p.quantidade), p.imagem ?? ''],
           acoes: <>
             <button type="button" className="secundario">Editar</button>
-            <button type="button" className="perigo" onClick={() => excluir(p)}>Excluir</button>
+            <button type="button" className="perigo" onClick={() => pedirConfirmacao(p)}>Excluir</button>
           </>,
         })}
       />
+      {aExcluir && (
+        <ConfirmarExclusao nome={aExcluir.nome} onCancelar={() => setAExcluir(null)}
+          onConfirmar={() => { excluir(aExcluir); setAExcluir(null) }} />
+      )}
     </PaginaAdmin>
   )
 }
